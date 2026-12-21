@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>คำนวณ GP GrabFood / LINE MAN / Robinhood 32.1% ตั้งราคาขายไม่ให้ขาดทุน — KratobYod</title>
+<meta name="description" content="เครื่องคำนวณค่า GP GrabFood และ LINE MAN ฟรี (รวม VAT 7% = 32.1%) ช่วยร้านอาหารตั้งราคาขายบนแอปเดลิเวอรี่ให้เหลือกำไรเท่าหน้าร้าน" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg:#f5f7fa; --surface:#fff; --subtle:#f8fafc; --border:#dfe5ee; --strong:#c7d2e0; --ink:#10243e; --sec:#4a5d75; --muted:#6b7d93; --navy:#0f2d52; --emerald:#0e7a5d; --warn:#b54708; --danger:#b42318; --font:"IBM Plex Sans Thai",-apple-system,sans-serif; --mono:ui-monospace,Menlo,Consolas,monospace; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--ink); font-family:var(--font); font-size:15px; line-height:1.6; }
+  .nav { background:var(--surface); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:20; }
+  .nav-inner { max-width:1040px; margin:0 auto; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
+  .brand { font-weight:700; font-size:17px; color:var(--navy); text-decoration:none; }
+  .nav-links { display:flex; gap:16px; flex-wrap:wrap; }
+  .nav-links a { font-size:13.5px; color:var(--sec); text-decoration:none; font-weight:500; }
+  .nav-links a.active { color:var(--navy); font-weight:700; }
+  .wrap { max-width:1040px; margin:0 auto; padding:30px 20px 64px; }
+  h1 { font-size:clamp(22px,3vw,30px); margin-bottom:6px; letter-spacing:-0.02em; }
+  .lead { color:var(--sec); margin-bottom:22px; }
+  .grid { display:grid; grid-template-columns:1fr 1.15fr; gap:18px; }
+  @media (max-width:820px) { .grid { grid-template-columns:1fr; } }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:22px; }
+  .field { margin-bottom:14px; }
+  label { display:block; font-size:13px; font-weight:600; margin-bottom:5px; }
+  input { width:100%; padding:9px 11px; border:1px solid var(--strong); border-radius:7px; font-size:14px; font-family:var(--font); }
+  .row-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .kpi-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+  .kpi { background:var(--subtle); border:1px solid var(--border); border-radius:8px; padding:14px; }
+  .kpi .lbl { font-size:12px; color:var(--muted); }
+  .kpi .val { font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; margin-top:2px; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  td { padding:8px 4px; border-bottom:1px solid #eef2f6; }
+  td.num { text-align:right; font-family:var(--mono); }
+  tr.tot td { font-weight:700; border-top:1.5px solid var(--strong); padding-top:10px; }
+  .cta { margin-top:20px; background:var(--surface); border:1.5px solid var(--navy); border-radius:10px; padding:18px 22px; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
+  .btn { display:inline-block; background:var(--navy); color:#fff; padding:9px 16px; border-radius:7px; font-weight:600; text-decoration:none; font-size:13.5px; }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">KratobYod</a>
+    <div class="nav-links">
+      <a href="index.html">กระทบยอด Excel</a>
+      <a href="fee-calculator.html">ค่าฟี Shopee/TikTok</a>
+      <a href="grab-lineman.html" class="active">คำนวณ GP Grab/LINE MAN</a>
+      <a href="tax-guide.html">เช็กเกณฑ์ภาษีแม่ค้า</a>
+    </div>
+  </div>
+</nav>
+<main class="wrap">
+  <h1>คำนวณค่า GP GrabFood / LINE MAN (ตั้งราคาขายให้เหลือเงินเท่าหน้าร้าน)</h1>
+  <p class="lead">ร้านอาหารจำนวนมากตั้งราคาบวกแค่ 30% แล้วขาดทุน เพราะ GP 30% + VAT 7% เท่ากับ <strong>32.1%</strong> และหักจาก “ราคาหน้าแอป” ไม่ใช่ราคาหน้าร้าน</p>
+
+  <div class="grid">
+    <section class="card">
+      <div class="row-2">
+        <div class="field"><label>ราคาขายหน้าร้านที่อยากรับสุทธิ (บาท)</label><input type="number" id="dine-price" value="70" oninput="calc()" /></div>
+        <div class="field"><label>ค่ากล่อง + ช้อนส้อม + ถุง (บาท)</label><input type="number" id="pkg" value="7" oninput="calc()" /></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>อัตรา GP แอป (ก่อน VAT — %)</label><input type="number" id="gp" value="30" step="0.5" oninput="calc()" /></div>
+        <div class="field"><label>ต้นทุนวัตถุดิบต่อจาน (บาท)</label><input type="number" id="food-cost" value="32" oninput="calc()" /></div>
+      </div>
+      <div class="field"><label>ส่วนลดโปรโมชั่นที่ร้านร่วมจ่ายต่อจาน (บาท)</label><input type="number" id="promo" value="0" oninput="calc()" /></div>
+    </section>
+
+    <section class="card">
+      <div class="kpi-row">
+        <div class="kpi"><div class="lbl">ราคาที่ควรตั้งบนแอป (แนะนำ)</div><div class="val" id="rec-price" style="color:var(--navy)">0 ฿</div></div>
+        <div class="kpi"><div class="lbl">GP จริงรวม VAT 7%</div><div class="val" id="real-gp" style="color:var(--warn)">32.10%</div></div>
+      </div>
+      <table><tbody id="rows"></tbody></table>
+    </section>
+  </div>
+
+  <div class="cta">
+    <div>
+      <strong style="color:var(--navy);">ขายของออนไลน์หรือรับงานด้วย? ใช้เครื่องมือธุรกิจฟรีอีก 2 ตัวในเครือ</strong>
+      <div style="font-size:13px; color:var(--sec);">กระทบยอดขาย Shopee/TikTok จากไฟล์ Excel หรือออกใบเสนอราคา/ใบเสร็จ PDF มาตรฐาน A4</div>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a class="btn" href="index.html">กระทบยอด Shopee/TikTok</a>
+      <a class="btn" style="background:var(--emerald);" href="https://makmax81.github.io/snapquote/">ออกใบเสร็จ/ใบเสนอราคา PDF</a>
+    </div>
+  </div>
+</main>
+<script>
+const f = (n) => Number(n || 0).toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function calc() {
+  const targetNet = (parseFloat(document.getElementById("dine-price").value) || 0) + (parseFloat(document.getElementById("pkg").value) || 0);
+  const gpBase = parseFloat(document.getElementById("gp").value) || 30;
+  const gpWithVat = gpBase * 1.07; // 30% * 1.07 = 32.1%
+  const foodCost = parseFloat(document.getElementById("food-cost").value) || 0;
+  const pkg = parseFloat(document.getElementById("pkg").value) || 0;
+  const promo = parseFloat(document.getElementById("promo").value) || 0;
+  const denom = Math.max(0.05, 1 - gpWithVat / 100);
+  const exactMenu = (targetNet + promo) / denom;
+  const roundedMenu = Math.ceil(exactMenu);
+  const gpBaht = roundedMenu * (gpWithVat / 100);
+  const netReceive = roundedMenu - gpBaht - promo;
+  const profit = netReceive - foodCost - pkg;
+
+  document.getElementById("rec-price").textContent = `${roundedMenu.toLocaleString()} ฿`;
+  document.getElementById("real-gp").textContent = `${gpWithVat.toFixed(2)}%`;
+  document.getElementById("rows").innerHTML = `
+    <tr><td>ราคาที่ตั้งขายบน Grab / LINE MAN</td><td class="num"><strong>${f(roundedMenu)} ฿</strong></td></tr>
+    <tr><td style="color:var(--sec)">หัก ค่า GP (${gpBase}%) + VAT 7% (${gpWithVat.toFixed(2)}%)</td><td class="num" style="color:var(--warn)">-${f(gpBaht)} ฿</td></tr>
+    <tr><td style="color:var(--sec)">หัก ส่วนลดที่ร้านร่วมจ่าย</td><td class="num">-${f(promo)} ฿</td></tr>
+    <tr class="tot"><td>เงินโอนเข้าร้านสุทธิต่อจาน</td><td class="num" style="color:var(--emerald)">${f(netReceive)} ฿</td></tr>
+    <tr><td style="color:var(--sec)">หัก ต้นทุนวัตถุดิบ + ค่าแพ็กเกจ (${f(foodCost + pkg)} ฿)</td><td class="num">-${f(foodCost + pkg)} ฿</td></tr>
+    <tr class="tot"><td>กำไรสุทธิต่อจาน (หลังหัก GP และทุน)</td><td class="num" style="color:${profit >= 0 ? "var(--emerald)" : "var(--danger)"}">${profit >= 0 ? "+" : ""}${f(profit)} ฿</td></tr>
+  `;
+}
+calc();
+</script>
+</body>
+</html>
