@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>คำนวณค่าธรรมเนียมและกำไรสุทธิ Shopee / TikTok Shop 2569 — KratobYod</title>
+<meta name="description" content="เครื่องคำนวณค่าธรรมเนียม Shopee และ TikTok Shop ฟรี เทียบกำไรสุทธิ ค่าคอมฯ ค่าธุรกรรม ค่าบริการ FSS/CCB ค่า Affiliate และจุดคุ้มทุน ROAS" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg:#f5f7fa; --surface:#fff; --subtle:#f8fafc; --border:#dfe5ee; --strong:#c7d2e0; --ink:#10243e; --sec:#4a5d75; --muted:#6b7d93; --navy:#0f2d52; --emerald:#0e7a5d; --warn:#b54708; --danger:#b42318; --font:"IBM Plex Sans Thai",-apple-system,sans-serif; --mono:ui-monospace,Menlo,Consolas,monospace; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--ink); font-family:var(--font); font-size:15px; line-height:1.6; }
+  .nav { background:var(--surface); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:20; }
+  .nav-inner { max-width:1040px; margin:0 auto; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
+  .brand { display:flex; align-items:center; gap:9px; font-weight:700; font-size:17px; color:var(--navy); text-decoration:none; }
+  .nav-links { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  .nav-links a { font-size:13.5px; color:var(--sec); text-decoration:none; font-weight:500; }
+  .nav-links a.active { color:var(--navy); font-weight:700; }
+  .wrap { max-width:1040px; margin:0 auto; padding:30px 20px 64px; }
+  h1 { font-size:clamp(22px,3vw,30px); color:var(--ink); margin-bottom:6px; letter-spacing:-0.02em; }
+  .lead { color:var(--sec); margin-bottom:24px; }
+  .grid { display:grid; grid-template-columns:1fr 1.15fr; gap:18px; }
+  @media (max-width:820px) { .grid { grid-template-columns:1fr; } }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:22px; }
+  .field { margin-bottom:14px; }
+  label { display:block; font-size:13px; font-weight:600; color:var(--ink); margin-bottom:5px; }
+  input, select { width:100%; padding:9px 11px; border:1px solid var(--strong); border-radius:7px; font-family:var(--font); font-size:14px; color:var(--ink); background:#fff; }
+  .row-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .kpi-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+  .kpi { background:var(--subtle); border:1px solid var(--border); border-radius:8px; padding:14px; }
+  .kpi .lbl { font-size:12px; color:var(--muted); }
+  .kpi .val { font-size:23px; font-weight:700; font-variant-numeric:tabular-nums; margin-top:2px; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  td { padding:8px 4px; border-bottom:1px solid #eef2f6; }
+  td.num { text-align:right; font-family:var(--mono); }
+  tr.tot td { font-weight:700; border-top:1.5px solid var(--strong); padding-top:10px; }
+  .cta { margin-top:20px; background:var(--surface); border:1.5px solid var(--navy); border-radius:10px; padding:20px 22px; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+  .btn { display:inline-block; background:var(--navy); color:#fff; padding:10px 18px; border-radius:7px; font-weight:600; text-decoration:none; font-size:13.5px; }
+  footer { margin-top:32px; padding-top:18px; border-top:1px solid var(--border); font-size:12px; color:var(--muted); }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">KratobYod</a>
+    <div class="nav-links">
+      <a href="index.html">กระทบยอด Excel</a>
+      <a href="fee-calculator.html" class="active">คำนวณค่าฟี &amp; ตั้งราคา</a>
+      <a href="tax-guide.html">เช็กเกณฑ์ภาษีแม่ค้า</a>
+    </div>
+  </div>
+</nav>
+<main class="wrap">
+  <h1>คำนวณค่าธรรมเนียมและกำไรสุทธิ Shopee / TikTok Shop</h1>
+  <p class="lead">เช็กก่อนตั้งราคาขายจริง: หักค่าคอมมิชชั่น ค่าธุรกรรม โปรแกรมส่งฟรี/คืนคอยน์ ค่า Affiliate และต้นทุนสินค้า เหลือกำไรจริงกี่บาทต่อชิ้น</p>
+
+  <div class="grid">
+    <section class="card">
+      <div class="field">
+        <label>แพลตฟอร์ม</label>
+        <select id="platform" onchange="applyPreset()">
+          <option value="shopee">Shopee Thailand (ค่าคอมฯ + ธุรกรรม + โปรแกรม)</option>
+          <option value="tiktok">TikTok Shop Thailand (ค่าคอมฯ + ธุรกรรม + Affiliate)</option>
+        </select>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>ราคาขายหน้าเว็บ (บาท)</label><input type="number" id="price" value="390" oninput="calc()" /></div>
+        <div class="field"><label>ต้นทุนสินค้า + แพ็กกิ้ง (บาท)</label><input type="number" id="cost" value="180" oninput="calc()" /></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>ค่าคอมมิชชั่นแพลตฟอร์ม (%)</label><input type="number" id="comm" value="5.35" step="0.01" oninput="calc()" /></div>
+        <div class="field"><label>ค่าธรรมเนียมธุรกรรม (%)</label><input type="number" id="txn" value="3.21" step="0.01" oninput="calc()" /></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>ค่าบริการโปรแกรม FSS / CCB (%)</label><input type="number" id="svc" value="5.35" step="0.01" oninput="calc()" /></div>
+        <div class="field"><label>ค่า Affiliate / ครีเอเตอร์ (%)</label><input type="number" id="aff" value="0" step="0.5" oninput="calc()" /></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>โค้ดส่วนลดที่ร้านออกเอง (บาท)</label><input type="number" id="voucher" value="20" oninput="calc()" /></div>
+        <div class="field"><label>ค่าแอดเฉลี่ยต่อออเดอร์ (บาท)</label><input type="number" id="ads" value="30" oninput="calc()" /></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="kpi-row">
+        <div class="kpi"><div class="lbl">กำไรสุทธิจริงต่อชิ้น</div><div class="val" id="out-profit">0.00 ฿</div></div>
+        <div class="kpi"><div class="lbl">สัดส่วนค่าฟีแพลตฟอร์มรวม</div><div class="val" id="out-rate" style="color:var(--warn)">0.0%</div></div>
+      </div>
+      <table>
+        <tbody id="breakdown"></tbody>
+      </table>
+      <div id="roas-note" style="margin-top:14px; padding:12px; border-radius:7px; background:var(--subtle); border:1px solid var(--border); font-size:13px; color:var(--sec);"></div>
+    </section>
+  </div>
+
+  <div class="cta">
+    <div>
+      <strong style="font-size:15px; color:var(--navy);">ขายไปแล้วทั้งเดือน อยากรู้ว่าออเดอร์ไหนโดนหักจนขาดทุนจริง?</strong>
+      <div style="font-size:13px; color:var(--sec);">โยนไฟล์ Excel “รายรับของฉัน” จาก Shopee หรือ TikTok Shop เช็กทุกออเดอร์พร้อมกันใน 5 วินาที (ฟรี ไม่เก็บไฟล์ร้าน)</div>
+    </div>
+    <a class="btn" href="index.html">เปิดเครื่องมือกระทบยอด Excel →</a>
+  </div>
+
+  <footer>เครื่องมือคำนวณเบื้องต้น (รวม VAT 7% ตามอัตราที่ระบุ) โปรดตรวจสอบอัตราค่าธรรมเนียมล่าสุดตามหมวดหมู่สินค้าจาก Seller Centre ของแต่ละแพลตฟอร์ม</footer>
+</main>
+<script>
+const f = (n) => Number(n || 0).toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function applyPreset() {
+  const p = document.getElementById("platform").value;
+  if (p === "tiktok") {
+    document.getElementById("comm").value = "6.42";
+    document.getElementById("txn").value = "3.21";
+    document.getElementById("svc").value = "4.28";
+    document.getElementById("aff").value = "10";
+  } else {
+    document.getElementById("comm").value = "5.35";
+    document.getElementById("txn").value = "3.21";
+    document.getElementById("svc").value = "5.35";
+    document.getElementById("aff").value = "0";
+  }
+  calc();
+}
+function calc() {
+  const price = parseFloat(document.getElementById("price").value) || 0;
+  const cost = parseFloat(document.getElementById("cost").value) || 0;
+  const voucher = parseFloat(document.getElementById("voucher").value) || 0;
+  const ads = parseFloat(document.getElementById("ads").value) || 0;
+  const base = Math.max(0, price - voucher);
+  const comm = base * ((parseFloat(document.getElementById("comm").value) || 0) / 100);
+  const txn = base * ((parseFloat(document.getElementById("txn").value) || 0) / 100);
+  const svc = base * ((parseFloat(document.getElementById("svc").value) || 0) / 100);
+  const aff = base * ((parseFloat(document.getElementById("aff").value) || 0) / 100);
+  const totalFee = comm + txn + svc + aff + voucher;
+  const netPayout = price - totalFee;
+  const profitBeforeAds = netPayout - cost;
+  const finalProfit = profitBeforeAds - ads;
+  const takeRate = price > 0 ? (totalFee / price) * 100 : 0;
+  const marginPct = price > 0 ? (finalProfit / price) * 100 : 0;
+  const breakevenRoas = profitBeforeAds > 0 ? (price / profitBeforeAds) : 0;
+
+  const pEl = document.getElementById("out-profit");
+  pEl.textContent = `${finalProfit >= 0 ? "+" : ""}${f(finalProfit)} ฿`;
+  pEl.style.color = finalProfit >= 0 ? "var(--emerald)" : "var(--danger)";
+  document.getElementById("out-rate").textContent = `${takeRate.toFixed(1)}%`;
+
+  document.getElementById("breakdown").innerHTML = `
+    <tr><td>ราคาขายเต็ม (รายรับพึงประเมิน)</td><td class="num">${f(price)} ฿</td></tr>
+    <tr><td style="color:var(--sec)">หัก โค้ดส่วนลดร้านค้า</td><td class="num">-${f(voucher)} ฿</td></tr>
+    <tr><td style="color:var(--sec)">หัก ค่าคอมมิชชั่น + ค่าธุรกรรม</td><td class="num">-${f(comm + txn)} ฿</td></tr>
+    <tr><td style="color:var(--sec)">หัก ค่าบริการโปรแกรม + Affiliate</td><td class="num">-${f(svc + aff)} ฿</td></tr>
+    <tr class="tot"><td>ยอดเงินโอนเข้าบัญชี (ก่อนหักทุน)</td><td class="num">${f(netPayout)} ฿</td></tr>
+    <tr><td style="color:var(--sec)">หัก ต้นทุนสินค้าและแพ็กกิ้ง</td><td class="num">-${f(cost)} ฿</td></tr>
+    <tr><td style="color:var(--sec)">หัก ค่าโฆษณาต่อออเดอร์</td><td class="num">-${f(ads)} ฿</td></tr>
+    <tr class="tot"><td>กำไรสุทธิคงเหลือ (${marginPct.toFixed(1)}%)</td><td class="num" style="color:${finalProfit >= 0 ? "var(--emerald)" : "var(--danger)"}">${finalProfit >= 0 ? "+" : ""}${f(finalProfit)} ฿</td></tr>
+  `;
+  document.getElementById("roas-note").innerHTML = breakevenRoas > 0
+    ? `<strong>จุดคุ้มทุนยิงแอด (Break-even ROAS): ${breakevenRoas.toFixed(2)}x</strong> — ถ้ายิงแอดแล้วได้ ROAS ต่ำกว่า ${breakevenRoas.toFixed(2)} เท่า ออเดอร์นั้นจะเริ่มเข้าเนื้อทันที`
+    : `<strong style="color:var(--danger)">คำเตือน:</strong> ราคาขายนี้ขาดทุนตั้งแต่ยังไม่ยิงแอด ควรปรับราคาขายขึ้นหรือลดส่วนลด/ค่า Affiliate`;
+}
+calc();
+</script>
+</body>
+</html>

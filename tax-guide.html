@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>เช็กเกณฑ์ภาษีแม่ค้าออนไลน์ 2569 (VAT 1.8 ล้าน / เกณฑ์ส่งข้อมูลธนาคาร) — KratobYod</title>
+<meta name="description" content="เช็กความเสี่ยงภาษีร้านค้าออนไลน์ Shopee และ TikTok Shop: ยอดขายเต็มเกิน 1.8 ล้านบาทต้องจด VAT เมื่อไหร่ และเกณฑ์รายงานธุรกรรมธนาคาร e-Payment" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg:#f5f7fa; --surface:#fff; --subtle:#f8fafc; --border:#dfe5ee; --strong:#c7d2e0; --ink:#10243e; --sec:#4a5d75; --muted:#6b7d93; --navy:#0f2d52; --emerald:#0e7a5d; --warn:#b54708; --danger:#b42318; --font:"IBM Plex Sans Thai",-apple-system,sans-serif; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--ink); font-family:var(--font); font-size:15px; line-height:1.65; }
+  .nav { background:var(--surface); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:20; }
+  .nav-inner { max-width:960px; margin:0 auto; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
+  .brand { font-weight:700; font-size:17px; color:var(--navy); text-decoration:none; }
+  .nav-links { display:flex; gap:16px; flex-wrap:wrap; }
+  .nav-links a { font-size:13.5px; color:var(--sec); text-decoration:none; font-weight:500; }
+  .nav-links a.active { color:var(--navy); font-weight:700; }
+  .wrap { max-width:960px; margin:0 auto; padding:30px 20px 64px; }
+  h1 { font-size:clamp(22px,3vw,30px); margin-bottom:6px; letter-spacing:-0.02em; }
+  .lead { color:var(--sec); margin-bottom:22px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:22px; margin-bottom:18px; }
+  .row-2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px; }
+  @media (max-width:680px) { .row-2 { grid-template-columns:1fr; } }
+  label { display:block; font-size:13px; font-weight:600; margin-bottom:5px; }
+  input { width:100%; padding:10px 12px; border:1px solid var(--strong); border-radius:7px; font-size:14px; font-family:var(--font); }
+  .res-box { padding:16px; border-radius:8px; border:1px solid var(--border); background:var(--subtle); margin-top:10px; }
+  .res-box h3 { font-size:15px; margin-bottom:6px; }
+  .cta { background:var(--surface); border:1.5px solid var(--navy); border-radius:10px; padding:20px 22px; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+  .btn { display:inline-block; background:var(--navy); color:#fff; padding:10px 18px; border-radius:7px; font-weight:600; text-decoration:none; font-size:13.5px; }
+  h2 { font-size:17px; color:var(--navy); margin-bottom:8px; }
+  ul { margin-left:20px; color:var(--sec); font-size:14px; display:flex; flex-direction:column; gap:6px; }
+  footer { margin-top:28px; padding-top:16px; border-top:1px solid var(--border); font-size:12px; color:var(--muted); }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">KratobYod</a>
+    <div class="nav-links">
+      <a href="index.html">กระทบยอด Excel</a>
+      <a href="fee-calculator.html">คำนวณค่าฟี &amp; ตั้งราคา</a>
+      <a href="tax-guide.html" class="active">เช็กเกณฑ์ภาษีแม่ค้า</a>
+    </div>
+  </div>
+</nav>
+<main class="wrap">
+  <h1>เช็กเกณฑ์ภาษีร้านค้าออนไลน์ (VAT 1.8 ล้าน &amp; กฎหมาย e-Payment)</h1>
+  <p class="lead">ประเมินความเสี่ยงเบื้องต้นสำหรับพ่อค้าแม่ค้า Shopee / TikTok Shop เพื่อเตรียมเอกสารรายรับและค่าธรรมเนียมให้ถูกต้องก่อนสิ้นปี</p>
+
+  <section class="card">
+    <div class="row-2">
+      <div>
+        <label>ยอดขายเต็มเฉลี่ยต่อเดือน (ก่อนหักค่าฟีแพลตฟอร์ม — บาท)</label>
+        <input type="number" id="monthly-gross" value="160000" oninput="checkTax()" />
+      </div>
+      <div>
+        <label>จำนวนครั้งที่มีเงินโอนเข้าบัญชีธนาคารต่อปี (โดยประมาณ)</label>
+        <input type="number" id="tx-count" value="500" oninput="checkTax()" />
+      </div>
+    </div>
+    <div id="tax-result" class="res-box"></div>
+  </section>
+
+  <section class="card">
+    <h2>3 ข้อผิดพลาดยอดฮิตที่ทำให้ร้านค้าออนไลน์โดนภาษีย้อนหลัง</h2>
+    <ul>
+      <li><strong>นำ “ยอดเงินโอนเข้าบัญชีสุทธิ” ไปยื่นเป็นรายได้:</strong> ที่ถูกต้องตามหลักบัญชีและภาษี รายได้คือ “ยอดขายเต็มก่อนหักค่าคอมมิชชั่น/ค่าบริการ” ส่วนค่าธรรมเนียมที่แพลตฟอร์มเก็บให้นำเอกสารใบกำกับภาษีจาก Shopee/TikTok มาลงเป็นค่าใช้จ่ายตามจริง</li>
+      <li><strong>นับยอดจากไฟล์ Excel Shopee ผิดจนยอดเบิ้ล 2 เท่า:</strong> รายงาน “รายรับของฉัน” รุ่นใหม่มีแถว Order และแถวย่อย SKU ปนกัน หากลากคลุมรวมยอดโดยไม่กรองแถว Order ยอดขายที่ยื่นจะสูงกว่าความจริง</li>
+      <li><strong>ไม่แยกบัญชีธนาคารร้านค้าออกจากบัญชีส่วนตัว:</strong> เมื่อเข้าเกณฑ์ e-Payment (3,000 ครั้ง/ปี หรือ 400 ครั้งและยอดรวมตั้งแต่ 2 ล้านบาท/ปี) ธนาคารจะส่งข้อมูลให้กรมสรรพากร หากเงินส่วนตัวปนกับยอดขายจะชี้แจงยากมาก</li>
+    </ul>
+  </section>
+
+  <div class="cta">
+    <div>
+      <strong style="font-size:15px; color:var(--navy);">ตรวจสอบยอดขายเต็มและค่าธรรมเนียมจริงจากไฟล์ Excel ของร้านคุณ</strong>
+      <div style="font-size:13px; color:var(--sec);">ประมวลผลบนเครื่องคุณ 100% ไม่เก็บข้อมูลร้าน พร้อมตัดแถว SKU ซ้ำให้อัตโนมัติ</div>
+    </div>
+    <a class="btn" href="index.html">ไปหน้าตรวจสอบไฟล์ Excel →</a>
+  </div>
+
+  <footer>ข้อมูลนี้เป็นการสรุปหลักเกณฑ์เบื้องต้นเพื่อการเตรียมความพร้อมทางบัญชี มิใช่คำปรึกษาทางกฎหมาย โปรดปรึกษาสำนักงานบัญชีหรือผู้สอบบัญชีเพื่อการยื่นแบบที่ถูกต้องตามข้อเท็จจริงของกิจการ</footer>
+</main>
+<script>
+const f = (n) => Number(n || 0).toLocaleString("th-TH", { maximumFractionDigits: 0 });
+function checkTax() {
+  const m = parseFloat(document.getElementById("monthly-gross").value) || 0;
+  const tx = parseFloat(document.getElementById("tx-count").value) || 0;
+  const yearly = m * 12;
+  const overVat = yearly > 1800000;
+  const nearVat = yearly >= 1400000 && !overVat;
+  const bankReport = tx >= 3000 || (tx >= 400 && yearly >= 2000000);
+
+  let vatMsg = overVat
+    ? `<div style="color:var(--danger); font-weight:700;">เกินเกณฑ์จด VAT (1.8 ล้านบาท/ปี): ยอดขายเต็มทั้งปี ~${f(yearly)} บาท — ต้องจดทะเบียนภาษีมูลค่าเพิ่มภายใน 30 วันนับแต่วันที่ยอดขายเกิน 1.8 ล้าน และควรเก็บใบกำกับภาษีค่าธรรมเนียม Shopee/TikTok ทุกเดือนเพื่อนำมาใช้เป็นภาษีซื้อ</div>`
+    : nearVat
+    ? `<div style="color:var(--warn); font-weight:700;">ใกล้เกณฑ์จด VAT: ยอดขายเต็มทั้งปี ~${f(yearly)} บาท — ควรเริ่มแยกยอดขายเต็มกับค่าธรรมเนียมให้ชัดทุกเดือน เพื่อรู้จุดที่แตะ 1.8 ล้านบาทล่วงหน้า</div>`
+    : `<div style="color:var(--emerald); font-weight:700;">ยังไม่ถึงเกณฑ์ VAT 1.8 ล้านบาท/ปี (ยอดประมาณการ ~${f(yearly)} บาท/ปี) — แต่ยังต้องยื่นภาษีเงินได้บุคคลธรรมดา (ภ.ง.ด.94 / ภ.ง.ด.90) ตามรอบปกติ</div>`;
+
+  let bankMsg = bankReport
+    ? `<div style="margin-top:8px; color:var(--warn);"><strong>เกณฑ์ส่งข้อมูลธนาคาร (e-Payment):</strong> เข้าเกณฑ์ที่ธนาคารต้องรายงานข้อมูลธุรกรรมให้กรมสรรพากร ควรมีไฟล์กระทบยอดรายรับและ Statement ชัดเจนทุกเดือน</div>`
+    : `<div style="margin-top:8px; color:var(--sec);"><strong>เกณฑ์ส่งข้อมูลธนาคาร (e-Payment):</strong> ยังไม่ถึงเกณฑ์รายงานอัตโนมัติ (3,000 ครั้ง หรือ 400 ครั้ง+2 ล้านบาท) แต่แพลตฟอร์ม E-Commerce มีการรายงานข้อมูลรายรับร้านค้าอยู่แล้ว</div>`;
+
+  document.getElementById("tax-result").innerHTML = `<h3>ผลการประเมินเบื้องต้น</h3>${vatMsg}${bankMsg}`;
+}
+checkTax();
+</script>
+</body>
+</html>
