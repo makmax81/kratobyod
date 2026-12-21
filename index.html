@@ -3,348 +3,458 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>KratobYod — กระทบยอด & จับค่าธรรมเนียมแฝง Shopee / TikTok Shop (.xlsx / .csv) ใน 5 วิ</title>
-<meta name="description" content="โยนไฟล์ Excel รายรับของฉัน Shopee / TikTok Shop รู้ยอดขายเต็มยื่นสรรพากร + ค่าธรรมเนียมแฝง + จับออเดอร์ขาดทุนใน 5 วิ ประมวลผลในเครื่อง 100% ไม่เก็บไฟล์ร้าน" />
-<meta property="og:title" content="KratobYod — เช็กยอดขายเต็มยื่นภาษี & ค่าฟีแฝง Shopee / TikTok Shop ฟรีใน 5 วิ" />
-<meta property="og:description" content="รองรับไฟล์ .xlsx จากหลังบ้านโดยตรง กันยอดเบิ้ล 2 เท่าจากแถว SKU/Order ของ Shopee จับออเดอร์ขายขาดทุน ประมวลผลในเบราว์เซอร์ 100%" />
+<title>KratobYod — เครื่องมือกระทบยอดขายและค่าธรรมเนียม Shopee / TikTok Shop</title>
+<meta name="description" content="ตรวจยอดขายเต็มแยกค่าธรรมเนียม Shopee และ TikTok Shop จากไฟล์ Excel (.xlsx) ประมวลผลในเครื่องผู้ใช้ 100% ไม่ส่งไฟล์ขึ้นเซิร์ฟเวอร์" />
+<meta property="og:title" content="KratobYod — กระทบยอดขายและแยกค่าธรรมเนียม Shopee / TikTok Shop" />
+<meta property="og:description" content="รองรับไฟล์ .xlsx รายรับของฉัน ตัดแถว SKU ซ้ำอัตโนมัติ แยกยอดขายเต็มและค่าธรรมเนียมส่งบัญชี ประมวลผลในเครื่อง 100%" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://makmax81.github.io/kratobyod/" />
-<meta property="og:image" content="https://makmax81.github.io/kratobyod/og_cover.jpg" />
-<meta name="twitter:card" content="summary_large_image" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <script src="config.js"></script>
 <script src="xlsx_reader.js"></script>
 <script src="promptpay_qr.js"></script>
 <style>
   :root {
-    --bg: #090d14;
-    --surface: #111826;
-    --surface-2: #172133;
-    --border: rgba(255,255,255,0.09);
-    --text: #eef3fb;
-    --muted: #93a4be;
-    --accent: #3b82f6;
-    --accent-2: #06b6d4;
-    --green: #10b981;
-    --red: #ef4444;
-    --amber: #f59e0b;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", sans-serif;
+    --bg: #f5f7fa;
+    --surface: #ffffff;
+    --surface-subtle: #f8fafc;
+    --border: #dfe5ee;
+    --border-strong: #c7d2e0;
+    --ink: #10243e;
+    --ink-secondary: #4a5d75;
+    --ink-muted: #6b7d93;
+    --navy: #0f2d52;
+    --navy-hover: #173d6e;
+    --emerald: #0e7a5d;
+    --emerald-bg: #ecf8f4;
+    --emerald-border: #b8e6d7;
+    --danger: #b42318;
+    --danger-bg: #fef3f2;
+    --danger-border: #fecdca;
+    --warn: #b54708;
+    --warn-bg: #fffaeb;
+    --warn-border: #fedf89;
+    --font: "IBM Plex Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --radius: 10px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    background: radial-gradient(circle at 18% 0%, rgba(59,130,246,0.12), transparent 38%), var(--bg);
-    color: var(--text);
-    font-family: var(--sans);
-    line-height: 1.55;
-    padding: 24px 16px 64px;
-  }
-  .wrap { max-width: 1120px; margin: 0 auto; }
-  .topbar {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-    gap: 12px; margin-bottom: 24px;
-  }
-  .logo { font-weight: 800; font-size: 18px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
-  .pill {
-    display: inline-flex; align-items: center; gap: 6px;
-    font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
-    background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.35); color: #6ee7b7;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
   }
 
-  .hero { text-align: center; max-width: 800px; margin: 0 auto 28px; }
-  .hero h1 { font-size: clamp(24px, 4vw, 38px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; margin-bottom: 10px; }
-  .hero h1 span { background: linear-gradient(90deg, #60a5fa, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  .hero p { color: var(--muted); font-size: 15px; }
+  /* Header */
+  .nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 20;
+  }
+  .nav-inner {
+    max-width: 1080px; margin: 0 auto; padding: 14px 20px;
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 700; font-size: 17px; color: var(--navy); letter-spacing: -0.01em;
+  }
+  .brand-mark {
+    width: 30px; height: 30px; border-radius: 7px; background: var(--navy);
+    display: inline-flex; align-items: center; justify-content: center; color: #fff;
+  }
+  .brand-sub { font-size: 12.5px; font-weight: 500; color: var(--ink-muted); margin-left: 6px; padding-left: 10px; border-left: 1px solid var(--border); }
+  @media (max-width: 640px) { .brand-sub { display: none; } }
+
+  .privacy-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; font-weight: 600; color: var(--emerald);
+    background: var(--emerald-bg); border: 1px solid var(--emerald-border);
+    padding: 5px 11px; border-radius: 6px;
+  }
+
+  /* Main Container */
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 20px 72px; }
+
+  .hero { margin-bottom: 28px; max-width: 780px; }
+  .hero h1 {
+    font-size: clamp(24px, 3.2vw, 32px); font-weight: 700;
+    color: var(--ink); letter-spacing: -0.02em; line-height: 1.3; margin-bottom: 8px;
+  }
+  .hero p { color: var(--ink-secondary); font-size: 15px; }
 
   .card {
     background: var(--surface); border: 1px solid var(--border);
-    border-radius: 14px; padding: 20px 22px; margin-bottom: 18px;
+    border-radius: var(--radius); padding: 22px 24px; margin-bottom: 18px;
+    box-shadow: 0 1px 2px rgba(16, 36, 62, 0.04);
   }
-  .upload-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
-  @media (max-width: 800px) { .upload-grid { grid-template-columns: 1fr; } }
+  .card-title { font-size: 15.5px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+  .card-desc { font-size: 13px; color: var(--ink-muted); margin-bottom: 14px; }
+
+  /* Upload Area */
+  .upload-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+  @media (max-width: 780px) { .upload-grid { grid-template-columns: 1fr; } }
 
   .dropzone {
-    border: 2px dashed rgba(96,165,250,0.42); border-radius: 12px;
-    padding: 26px 18px; text-align: center; cursor: pointer;
-    background: rgba(59,130,246,0.04); transition: all 0.15s ease;
+    border: 1.5px dashed var(--border-strong); border-radius: 8px;
+    padding: 24px 18px; background: var(--surface-subtle);
+    cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
   }
   .dropzone:hover, .dropzone.dragover {
-    border-color: var(--accent); background: rgba(59,130,246,0.10);
+    border-color: var(--navy); background: #f0f5fb;
   }
-  .dropzone.secondary {
-    border-color: rgba(255,255,255,0.16); background: rgba(255,255,255,0.015);
-  }
-  .dropzone h3 { font-size: 15px; margin-bottom: 4px; }
-  .dropzone p { font-size: 12.5px; color: var(--muted); }
-  .file-status { margin-top: 8px; font-size: 12px; color: #6ee7b7; font-weight: 600; }
-  .file-error { margin-top: 8px; font-size: 12px; color: #fca5a5; font-weight: 600; }
+  .drop-head { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14.5px; color: var(--ink); }
+  .drop-sub { font-size: 13px; color: var(--ink-muted); }
+  .file-status { font-size: 12.5px; color: var(--emerald); font-weight: 600; margin-top: 4px; }
+  .file-error { font-size: 12.5px; color: var(--danger); font-weight: 600; margin-top: 4px; }
 
-  .quick-bar {
-    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-    margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+  .toolbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);
   }
-  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
   button, a.btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    text-decoration: none;
-    font-family: var(--sans); font-size: 13.5px; font-weight: 700;
-    padding: 10px 16px; border-radius: 9px; border: 1px solid var(--border);
-    background: var(--surface-2); color: var(--text); cursor: pointer; transition: all 0.15s ease;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    font-family: var(--font); font-size: 13.5px; font-weight: 600;
+    padding: 9px 16px; border-radius: 7px; text-decoration: none;
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink);
+    cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease;
   }
-  button:hover, a.btn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.25); }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  button.green, a.btn.green { background: var(--green); border-color: var(--green); color: #052e16; }
-  button.outline-green { background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.4); color: #6ee7b7; }
-  button.amber { background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.4); color: #fcd34d; }
+  button:hover, a.btn:hover { background: var(--surface-subtle); border-color: var(--navy); }
+  button.primary, a.btn.primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+  button.primary:hover, a.btn.primary:hover { background: var(--navy-hover); }
+  button.emerald, a.btn.emerald { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+  button.emerald:hover, a.btn.emerald:hover { background: #0a634b; }
 
-  .input-inline {
-    display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted);
-  }
-  .input-inline input {
-    width: 72px; background: var(--bg); color: var(--text);
-    border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px;
-    font-family: var(--mono); text-align: right;
+  .cogs-control { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-secondary); }
+  .cogs-control input {
+    width: 68px; padding: 6px 8px; border-radius: 6px;
+    border: 1px solid var(--border-strong); font-family: var(--mono); font-size: 13px;
+    text-align: right; color: var(--ink); background: var(--surface);
   }
 
+  /* Results Section */
   #results { display: none; }
-  .parse-meta {
-    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; font-size: 12px;
-  }
-  .meta-chip {
-    background: rgba(59,130,246,0.14); border: 1px solid rgba(59,130,246,0.32);
-    color: #93c5fd; padding: 4px 10px; border-radius: 999px; font-weight: 600;
-  }
-  .meta-chip.guard {
-    background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.35); color: #6ee7b7;
-  }
 
-  .kpis {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 14px; margin-bottom: 18px;
+  .meta-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .meta-pill {
+    font-size: 12.5px; font-weight: 500; padding: 4px 10px; border-radius: 6px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--ink-secondary);
   }
-  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-  .kpi-label { font-size: 12px; color: var(--muted); }
-  .kpi-val { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 4px; }
-  .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
-  .c-green { color: #34d399; }
-  .c-red { color: #f87171; }
-  .c-amber { color: #fbbf24; }
-  .c-blue { color: #60a5fa; }
+  .meta-pill.ok { background: var(--emerald-bg); border-color: var(--emerald-border); color: var(--emerald); font-weight: 600; }
 
-  .fee-bars { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
-  .bar-row { display: grid; grid-template-columns: 185px 1fr 120px; gap: 12px; align-items: center; font-size: 13px; }
-  @media (max-width: 640px) { .bar-row { grid-template-columns: 125px 1fr 92px; font-size: 12px; } }
-  .bar-track { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.06); overflow: hidden; }
-  .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
-
-  .alert-box {
-    border-radius: 12px; padding: 14px 16px; margin-bottom: 18px;
-    background: rgba(239,68,68,0.10); border: 1px solid rgba(239,68,68,0.35);
-    font-size: 13.5px;
+  .notice {
+    border-radius: 8px; padding: 14px 16px; margin-bottom: 18px; font-size: 13.5px;
+    background: var(--warn-bg); border: 1px solid var(--warn-border); color: #7a2e0e;
   }
-  .alert-box.ok {
-    background: rgba(16,185,129,0.10); border-color: rgba(16,185,129,0.35);
-  }
+  .notice.danger { background: var(--danger-bg); border-color: var(--danger-border); color: #7a271a; }
+  .notice.ok { background: var(--emerald-bg); border-color: var(--emerald-border); color: #0b5c46; }
 
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px;
+  }
+  @media (max-width: 860px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 18px;
+  }
+  .kpi-label { font-size: 12.5px; color: var(--ink-muted); font-weight: 500; }
+  .kpi-val {
+    font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums;
+    margin-top: 4px; color: var(--ink); letter-spacing: -0.02em;
+  }
+  .kpi-sub { font-size: 12px; color: var(--ink-muted); margin-top: 4px; }
+  .v-navy { color: var(--navy); }
+  .v-emerald { color: var(--emerald); }
+  .v-warn { color: var(--warn); }
+  .v-danger { color: var(--danger); }
+
+  /* Accounting Statement Breakdown */
+  .stmt-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .stmt-table td { padding: 9px 6px; border-bottom: 1px solid #eef2f6; }
+  .stmt-table tr:last-child td { border-bottom: none; }
+  .stmt-table td.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stmt-table tr.total td { font-weight: 700; border-top: 1.5px solid var(--border-strong); padding-top: 11px; color: var(--ink); }
+
+  /* Data Table */
   .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  th { text-align: left; color: var(--muted); padding: 9px 10px; border-bottom: 1px solid var(--border); font-size: 11.5px; white-space: nowrap; }
-  td { padding: 9px 10px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .tag { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-  .t-red { background: rgba(239,68,68,0.18); color: #fca5a5; }
-  .t-amber { background: rgba(245,158,11,0.18); color: #fcd34d; }
-  .t-green { background: rgba(16,185,129,0.16); color: #6ee7b7; }
-
-  .paywall {
-    background: linear-gradient(135deg, rgba(59,130,246,0.14), rgba(16,185,129,0.10));
-    border: 1px solid rgba(96,165,250,0.42);
-    border-radius: 14px; padding: 22px; margin-top: 18px;
+  table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.data th {
+    text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-secondary);
+    background: var(--surface-subtle); padding: 10px 10px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    white-space: nowrap;
   }
-  .paywall-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; align-items: center; }
-  @media (max-width: 820px) { .paywall-grid { grid-template-columns: 1fr; } }
-  .paywall h2 { font-size: 19px; margin-bottom: 8px; }
-  .paywall ul { margin-left: 18px; font-size: 13.5px; color: #dbe7f8; display: flex; flex-direction: column; gap: 5px; }
-  .price-box {
-    background: rgba(9,13,20,0.75); border: 1px solid var(--border);
-    border-radius: 12px; padding: 16px; text-align: center;
+  table.data th.num, table.data td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.data td { padding: 9px 10px; border-bottom: 1px solid #eef2f6; white-space: nowrap; }
+  .status-pill {
+    display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11.5px; font-weight: 600;
   }
-  .price-big { font-size: 30px; font-weight: 800; color: #6ee7b7; }
-  .price-sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+  .s-loss { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+  .s-fee { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-border); }
+  .s-ok { background: var(--emerald-bg); color: var(--emerald); border: 1px solid var(--emerald-border); }
 
+  /* Export / Payment Banner */
+  .export-box {
+    background: var(--surface); border: 1.5px solid var(--navy);
+    border-radius: var(--radius); padding: 22px 24px; margin-bottom: 18px;
+    display: grid; grid-template-columns: 1.45fr 1fr; gap: 22px; align-items: center;
+  }
+  @media (max-width: 800px) { .export-box { grid-template-columns: 1fr; } }
+  .export-box h2 { font-size: 17.5px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+  .export-box ul { margin-left: 18px; font-size: 13.5px; color: var(--ink-secondary); display: flex; flex-direction: column; gap: 5px; }
+  .price-panel {
+    background: var(--surface-subtle); border: 1px solid var(--border);
+    border-radius: 8px; padding: 18px; text-align: center;
+  }
+  .price-num { font-size: 28px; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; }
+  .price-note { font-size: 12px; color: var(--ink-muted); margin: 4px 0 14px; }
+  .guarantee { font-size: 11.5px; color: var(--ink-muted); margin-top: 8px; }
+
+  /* How it works & Trust Footer */
+  .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 10px; }
+  @media (max-width: 760px) { .info-grid { grid-template-columns: 1fr; } }
+  .info-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+  .info-item h3 { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 5px; }
+  .info-item p { font-size: 13px; color: var(--ink-secondary); }
+
+  footer {
+    margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--ink-muted); line-height: 1.7;
+  }
+  footer strong { color: var(--ink-secondary); }
+
+  /* Modal */
   .modal-bg {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.78);
+    position: fixed; inset: 0; background: rgba(16, 36, 62, 0.58);
     display: none; align-items: center; justify-content: center; padding: 16px; z-index: 99;
   }
   .modal {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-    max-width: 470px; width: 100%; padding: 22px; max-height: 94vh; overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    max-width: 470px; width: 100%; padding: 24px; max-height: 94vh; overflow-y: auto;
+    box-shadow: 0 20px 50px rgba(16, 36, 62, 0.25);
   }
-  .modal h3 { font-size: 17px; margin-bottom: 6px; }
-  .modal p { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
-  .qr-frame {
-    background: #ffffff; border-radius: 12px; padding: 14px; text-align: center;
-    color: #0f172a; margin-bottom: 12px;
+  .modal h3 { font-size: 17px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .modal p.sub { font-size: 13px; color: var(--ink-secondary); margin-bottom: 14px; }
+  .qr-box {
+    border: 1px solid var(--border); border-radius: 8px; padding: 14px;
+    text-align: center; background: var(--surface-subtle); margin-bottom: 14px;
   }
-  .qr-banner {
-    background: #113566; color: #ffffff; font-weight: 800; font-size: 13px;
-    padding: 6px 10px; border-radius: 7px; margin-bottom: 10px; letter-spacing: 0.03em;
+  .qr-box img { width: 100%; max-width: 240px; border-radius: 6px; display: block; margin: 0 auto 8px; border: 1px solid var(--border); }
+  .step-box {
+    border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px;
+    margin-bottom: 12px; background: var(--surface);
   }
-  .qr-meta { font-size: 12.5px; color: #334155; margin-top: 6px; }
-  .warn-config {
-    background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.45);
-    color: #fde68a; border-radius: 8px; padding: 8px 10px; font-size: 12px; margin-bottom: 10px;
+  .step-label { font-size: 12.5px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+  .modal input[type="text"], .modal input[type="file"] {
+    width: 100%; padding: 9px 11px; border-radius: 6px; border: 1px solid var(--border-strong);
+    font-family: var(--mono); font-size: 13px; color: var(--ink); background: var(--surface);
   }
-  .modal input {
-    width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
-    background: var(--bg); color: var(--text); font-family: var(--mono); margin-bottom: 10px;
-  }
+  .err-msg { font-size: 12px; color: var(--danger); margin-top: 6px; display: none; }
+  .ok-msg { font-size: 12px; color: var(--emerald); margin-top: 6px; display: none; font-weight: 600; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="topbar">
-    <div class="logo">📊 KratobYod <span style="font-size:12px; font-weight:500; color:var(--muted);">Shopee & TikTok Shop Recon (.xlsx / .csv)</span></div>
-    <div class="pill">🔒 ประมวลผลในเบราว์เซอร์ 100% — ไฟล์บัญชีไม่ส่งขึ้นเซิร์ฟเวอร์</div>
-  </div>
 
-  <div class="hero">
-    <h1>โยนไฟล์ Excel <span>Shopee / TikTok Shop</span> รู้ยอดยื่นสรรพากร + ค่าฟีแฝง ใน 5 วิ</h1>
-    <p>รองรับไฟล์ <strong>.xlsx (Excel)</strong> และ <strong>.csv</strong> จากหลังบ้านโดยตรง — ข้ามหัวกระดาษให้อัตโนมัติ, กันยอดเบิ้ล 2 เท่าจากแถว SKU/Order ของ Shopee, จับออเดอร์ขายขาดทุน และกระทบยอด Statement ธนาคารทันที</p>
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+      </span>
+      <span>KratobYod</span>
+      <span class="brand-sub">ระบบกระทบยอดขาย Shopee &amp; TikTok Shop</span>
+    </div>
+    <div class="privacy-tag">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      ประมวลผลในเบราว์เซอร์ 100% ไม่เก็บไฟล์ร้าน
+    </div>
   </div>
+</nav>
 
-  <div class="card">
+<main class="wrap">
+  <section class="hero">
+    <h1>แยกยอดขายเต็มยื่นภาษี และตรวจค่าธรรมเนียม Shopee / TikTok Shop จากไฟล์ Excel</h1>
+    <p>อัปโหลดไฟล์รายงาน “รายรับของฉัน” (.xlsx หรือ .csv) จากหลังบ้านร้านค้า ระบบคัดกรองแถว SKU ซ้ำให้อัตโนมัติ แจกแจงค่าคอมมิชชั่น ค่าบริการ ค่า Affiliate ภาษีซื้อ 7% และจับออเดอร์ที่ขายขาดทุนภายในไม่กี่วินาที</p>
+  </section>
+
+  <section class="card">
+    <div class="card-title">นำเข้าไฟล์รายงานเพื่อตรวจสอบฟรี</div>
+    <div class="card-desc">ไฟล์ทั้งหมดถูกอ่านและคำนวณบนอุปกรณ์ของคุณโดยตรง ไม่มีการอัปโหลดข้อมูลบัญชีไปยังเซิร์ฟเวอร์ภายนอก</div>
+
     <div class="upload-grid">
       <div class="dropzone" id="order-drop" onclick="document.getElementById('order-file').click()">
         <input type="file" id="order-file" accept=".xlsx,.csv,.txt" style="display:none" />
-        <h3>📁 1. อัปโหลดไฟล์ "รายรับของฉัน" / Income Report (.xlsx หรือ .csv)</h3>
-        <p>โหลดจาก Shopee Seller Centre หรือ TikTok Shop แล้วลากวางได้เลย ไม่ต้องแก้ไฟล์ก่อน</p>
+        <div class="drop-head">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f2d52" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>1. ไฟล์รายงานรายรับ / ออเดอร์ (.xlsx หรือ .csv)</span>
+        </div>
+        <div class="drop-sub">รองรับไฟล์ Export จาก Shopee Seller Centre, TikTok Shop และ Lazada โดยไม่ต้องแก้หัวตาราง</div>
         <div class="file-status" id="order-status"></div>
         <div class="file-error" id="order-error"></div>
       </div>
 
-      <div class="dropzone secondary" id="bank-drop" onclick="document.getElementById('bank-file').click()">
+      <div class="dropzone" id="bank-drop" onclick="document.getElementById('bank-file').click()">
         <input type="file" id="bank-file" accept=".xlsx,.csv,.txt" style="display:none" />
-        <h3>🏦 2. Statement ธนาคาร (.xlsx / .csv — ไม่บังคับ)</h3>
-        <p>โยนเพิ่มเพื่อเทียบว่ายอดที่แพลตฟอร์มแจ้งโอนตรงกับเงินเข้าบัญชีจริงไหม</p>
+        <div class="drop-head">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4a5d75" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span>2. Statement ธนาคาร (.xlsx / .csv — ไม่บังคับ)</span>
+        </div>
+        <div class="drop-sub">แนบเพิ่มเพื่อตรวจสอบผลต่างระหว่างยอดโอนที่แพลตฟอร์มแจ้งกับเงินเข้าบัญชีจริง</div>
         <div class="file-status" id="bank-status"></div>
         <div class="file-error" id="bank-error"></div>
       </div>
     </div>
 
-    <div class="quick-bar">
+    <div class="toolbar">
       <div class="btn-row">
-        <button class="primary" onclick="loadSampleData()">⚡ ลองดูผลทันทีด้วยไฟล์ตัวอย่าง (120 ออเดอร์จริง)</button>
-        <button onclick="downloadSampleCSV()">⬇ โหลดไฟล์ตัวอย่าง CSV ไปลอง</button>
+        <button class="primary" onclick="loadSampleData()">ดูตัวอย่างงบกระทบยอด (120 ออเดอร์)</button>
+        <button onclick="downloadSampleCSV()">ดาวน์โหลดไฟล์ตัวอย่าง (.csv)</button>
       </div>
-      <label class="input-inline">
-        สมมติต้นทุนสินค้าเฉลี่ย (COGS %) เพื่อจับออเดอร์ขาดทุน:
-        <input type="number" id="cogs-pct" value="55" min="0" max="95" onchange="recomputeIfLoaded()" />%
+      <label class="cogs-control">
+        <span>ต้นทุนสินค้าโดยประมาณ (COGS):</span>
+        <input type="number" id="cogs-pct" value="55" min="0" max="95" onchange="recomputeIfLoaded()" />
+        <span>%</span>
       </label>
     </div>
-  </div>
+  </section>
 
+  <!-- RESULTS -->
   <div id="results">
-    <div class="parse-meta" id="parse-meta"></div>
-    <div id="tax-alert" class="alert-box"></div>
+    <div class="meta-bar" id="parse-meta"></div>
+    <div id="tax-alert" class="notice"></div>
 
-    <div class="kpis" id="kpi-cards"></div>
+    <div class="kpi-grid" id="kpi-cards"></div>
 
-    <div class="card">
-      <h3 style="font-size:15px; margin-bottom:4px;">💸 แจกแจงค่าธรรมเนียมแฝงที่โดนหักจริง (Platform Take-Rate Breakdown)</h3>
-      <p style="font-size:12.5px; color:var(--muted);">ค่าธรรมเนียมเหล่านี้ต้องแยกบันทึกเป็น "ค่าใช้จ่าย/ภาษีซื้อ" ไม่ใช่เอาไปหักกลบยอดขายเต็ม</p>
-      <div class="fee-bars" id="fee-bars"></div>
-    </div>
+    <section class="card">
+      <div class="card-title">สรุปงบกระทบยอดและโครงสร้างค่าธรรมเนียม (เบื้องต้นสำหรับงานบัญชี)</div>
+      <div class="card-desc">แสดงการกระทบจากยอดขายเต็ม (รายรับพึงประเมิน) หักค่าธรรมเนียมแต่ละหมวด จนถึงยอดโอนเข้าบัญชีสุทธิ</div>
+      <table class="stmt-table" id="stmt-table"></table>
+    </section>
 
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
         <div>
-          <h3 style="font-size:15px;">🚨 เรดาร์จับออเดอร์ผิดปกติ / ขาดทุน (พรีวิวฟรี 8 รายการแรก)</h3>
-          <p style="font-size:12.5px; color:var(--muted);" id="anomaly-subtitle"></p>
+          <div class="card-title">รายการออเดอร์ที่พบความผิดปกติ / ต้นทุนสูงกว่ายอดรับสุทธิ</div>
+          <div class="card-desc" id="anomaly-subtitle" style="margin-bottom:0;"></div>
         </div>
         <div id="unlocked-actions" style="display:none;" class="btn-row">
-          <button class="green" onclick="exportAccountingCSV()">⬇ Export ไฟล์ส่งสำนักงานบัญชี (Excel ไทยไม่เพี้ยน)</button>
-          <button class="amber" onclick="exportAnomaliesCSV()">⬇ Export เฉพาะออเดอร์ขาดทุน/ผิดปกติ</button>
+          <button class="emerald" onclick="exportAccountingCSV()">ดาวน์โหลดไฟล์บัญชีครบทุกออเดอร์ (.csv)</button>
+          <button onclick="exportAnomaliesCSV()">ดาวน์โหลดเฉพาะออเดอร์ขาดทุน (.csv)</button>
         </div>
       </div>
 
       <div class="table-wrap">
-        <table>
+        <table class="data">
           <thead>
             <tr>
-              <th>Order ID</th>
-              <th>แพลตฟอร์ม</th>
+              <th>หมายเลขคำสั่งซื้อ</th>
+              <th>ช่องทาง</th>
               <th>วันที่</th>
-              <th>ยอดขายเต็ม (สรรพากร)</th>
-              <th>ค่าธรรมเนียมรวม</th>
-              <th>% โดนหัก</th>
-              <th>เงินโอนสุทธิ</th>
-              <th>กำไรหลังหักทุน</th>
+              <th class="num">ยอดขายเต็ม</th>
+              <th class="num">ค่าธรรมเนียมรวม</th>
+              <th class="num">สัดส่วนหัก</th>
+              <th class="num">ยอดโอนสุทธิ</th>
+              <th class="num">กำไรหลังหักทุน</th>
               <th>สถานะ</th>
             </tr>
           </thead>
           <tbody id="preview-tbody"></tbody>
         </table>
       </div>
-    </div>
+    </section>
 
-    <div class="paywall" id="paywall-card">
-      <div class="paywall-grid">
-        <div>
-          <h2>🔓 ปลดล็อก Export ครบทุกออเดอร์ พร้อมส่งสำนักงานบัญชี / FlowAccount / PEAK</h2>
-          <ul>
-            <li>ได้ไฟล์ <strong>Excel/CSV ภาษาไทยไม่เพี้ยน (UTF-8 BOM)</strong> ครบทุกออเดอร์ แยกคอลัมน์ <em>ยอดขายเต็ม (รายรับ), ค่าธรรมเนียมแยกหมวด, VAT 7% ของค่าธรรมเนียม, ยอดโอนสุทธิ</em></li>
-            <li>ได้ไฟล์ <strong>รายชื่อออเดอร์ขายแล้วขาดทุนทั้งหมด</strong> เอาไปปรับราคา/ปิดโค้ดลดราคาได้ทันที</li>
-            <li>รองรับการจ่ายผ่าน <strong>PromptPay QR จริง (มาตรฐาน ธปท.)</strong> ไม่ต้องผูกบัตรรายเดือน</li>
-          </ul>
-        </div>
-        <div class="price-box">
-          <div class="price-big" id="price-display">99 ฿ <span style="font-size:14px; font-weight:500; color:var(--muted);">/ รอบนี้</span></div>
-          <div class="price-sub" id="price-sub">จ่ายครั้งเดียวผ่าน PromptPay ไม่ผูกบัตรรายเดือน<br/>(หรือแพ็กเกจเหมาเดือน 299 ฿/เดือน)</div>
-          <button class="green" style="width:100%;" onclick="openUnlockModal()">💳 สแกน PromptPay ปลดล็อก Export ทันที</button>
-        </div>
+    <section class="export-box" id="paywall-card">
+      <div>
+        <h2>ส่งออกไฟล์ Excel/CSV สมบูรณ์ครบทุกออเดอร์ พร้อมส่งสำนักงานบัญชี</h2>
+        <ul>
+          <li>ไฟล์ CSV เข้ารหัส UTF-8 BOM เปิดใน Excel ภาษาไทยไม่เพี้ยน แยกคอลัมน์รายรับเต็ม ค่าธรรมเนียมแต่ละประเภท ภาษีซื้อ 7% และยอดโอนสุทธิ</li>
+          <li>แยกไฟล์รายชื่อออเดอร์ที่ขายแล้วขาดทุนทั้งหมด เพื่อให้ร้านค้านำไปปรับราคาหรือทบทวนแคมเปญส่วนลด</li>
+          <li>ชำระครั้งเดียวต่อรอบไฟล์ ไม่มีข้อผูกมัดรายเดือน ไม่ต้องผูกบัตรเครดิต</li>
+        </ul>
       </div>
-    </div>
+      <div class="price-panel">
+        <div class="price-num" id="price-display">99 บาท</div>
+        <div class="price-note" id="price-sub">ชำระครั้งเดียวผ่าน PromptPay (ปลดล็อก Export รอบนี้ครบทุกไฟล์)</div>
+        <button class="emerald" style="width:100%;" onclick="openUnlockModal()">ชำระผ่าน PromptPay เพื่อปลดล็อก Export</button>
+        <div class="guarantee">รับประกันคืนเงิน 100% หากไฟล์มาตรฐาน Shopee/TikTok ไม่สามารถประมวลผลได้</div>
+      </div>
+    </section>
   </div>
-</div>
 
+  <!-- Info Cards -->
+  <section class="info-grid">
+    <div class="info-item">
+      <h3>กันยอดซ้ำจากแถว SKU ของ Shopee</h3>
+      <p>รายงานรายรับของฉันรูปแบบใหม่มีแถว Order และแถวย่อย SKU ปนกัน ระบบคัดกรองเฉพาะระดับ Order อัตโนมัติเพื่อไม่ให้ยอดขายรวมเบิ้ล 2 เท่า</p>
+    </div>
+    <div class="info-item">
+      <h3>ข้อมูลการเงินเป็นความลับ 100%</h3>
+      <p>โค้ดทำงานแบบ Client-Side ในเบราว์เซอร์ของคุณทั้งหมด ไม่ต้องให้รหัสผ่านร้าน ไม่ต้องเชื่อม API และไม่มีการบันทึกไฟล์ยอดขายไว้บนเซิร์ฟเวอร์</p>
+    </div>
+    <div class="info-item">
+      <h3>แยกค่าธรรมเนียมและภาษีซื้อ 7%</h3>
+      <p>ช่วยให้ร้านค้าไม่นำยอดโอนสุทธิไปยื่นผิดเป็นยอดขายเต็ม พร้อมคำนวณประมาณการภาษีซื้อจากค่าธรรมเนียมเพื่อนำไปขอใบกำกับภาษีจากแพลตฟอร์ม</p>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>ข้อจำกัดความรับผิดชอบ (Disclaimer):</strong> KratobYod เป็นเครื่องมือซอฟต์แวร์สำหรับจัดเรียงและคำนวณข้อมูลเบื้องต้นจากไฟล์รายงานที่ผู้ใช้งานนำเข้าด้วยตนเอง มิใช่สำนักงานบัญชี ผู้สอบบัญชีรับอนุญาต หรือผู้ให้คำปรึกษาทางกฎหมายภาษี และไม่มีความเกี่ยวข้องหรือได้รับการรับรองจากบริษัท Shopee หรือ TikTok ผู้ใช้งานควรตรวจสอบความถูกต้องของตัวเลขร่วมกับนักบัญชีหรือสำนักงานบัญชีก่อนยื่นแบบแสดงรายการภาษีต่อกรมสรรพากร</p>
+    <p style="margin-top:6px;"><strong>นโยบายความเป็นส่วนตัว (PDPA) &amp; การรับประกัน:</strong> ไฟล์ข้อมูลการขายประมวลผลเฉพาะในหน่วยความจำเบราว์เซอร์ของผู้ใช้และถูกลบทันทีเมื่อปิดหน้าเว็บ หากไฟล์รายงานมาตรฐานไม่สามารถอ่านได้หรือพบข้อผิดพลาด สามารถแจ้งขอคืนเงินเต็มจำนวนได้ทาง LINE ภายใน 7 วัน</p>
+  </footer>
+</main>
+
+<!-- Checkout Modal -->
 <div class="modal-bg" id="unlock-modal">
   <div class="modal">
-    <h3>💳 ชำระผ่าน PromptPay เพื่อปลดล็อกไฟล์ Export เต็ม</h3>
-    <p>1) สแกน QR ด้านล่างด้วยแอปธนาคารใดก็ได้ → 2) กดปุ่มส่งสลิปทาง LINE เพื่อรับรหัสปลดล็อกภายใน 1–5 นาที → 3) กรอกรหัสแล้วโหลดไฟล์ทันที</p>
+    <h3>ชำระเงินผ่าน Thai QR PromptPay</h3>
+    <p class="sub">โอนยอด <strong><span id="qr-amount-inline">99.00</span> บาท</strong> เพื่อปลดล็อกการดาวน์โหลดไฟล์บัญชีครบทุกออเดอร์</p>
 
-    <div id="config-warn" class="warn-config" style="display:none;">
-      ⚠️ <strong>โหมดเจ้าของระบบ:</strong> อย่าลืมเปลี่ยนลิงก์ <code>LINE_OA_URL</code> ในไฟล์ <code>config.js</code> เป็นลิงก์ LINE / Facebook แชทของคุณ เพื่อให้ลูกค้าส่งสลิปมารับรหัสปลดล็อกได้ครับ
-    </div>
-
-    <div class="qr-frame">
-      <div id="qr-banner-el" class="qr-banner">THAI QR PAYMENT • PROMPTPAY</div>
+    <div class="qr-box">
       <div id="qr-svg-container"></div>
-      <div class="qr-meta">
-        <div>ยอดโอน: <strong id="qr-amount-text" style="color:#0f766e; font-size:15px;">99.00 บาท</strong></div>
-        <div id="qr-account-text" style="font-size:12px; color:#475569;"></div>
-      </div>
+      <div style="font-size:13px; font-weight:600; color:var(--ink);" id="qr-account-text"></div>
+      <div style="font-size:12.5px; color:var(--ink-secondary); margin-top:2px;">ยอดชำระ: <strong id="qr-amount-text">99.00 บาท</strong></div>
       <div id="qr-save-wrap" style="margin-top:10px; display:none;">
-        <a id="qr-save-btn" href="promptpay_qr.jpg" download="KratobYod_PromptPay_99THB.jpg" class="btn" style="background:#0f172a; color:#fff; font-size:12px; padding:7px 12px;">
-          ⬇ บันทึกรูป QR ไว้สแกนในแอปธนาคาร (สำหรับมือถือ)
-        </a>
+        <a id="qr-save-btn" href="promptpay_qr.jpg" download="KratobYod_PromptPay_99THB.jpg" class="btn" style="font-size:12px; padding:6px 12px;">บันทึกรูป QR ไว้สแกนในแอปธนาคาร</a>
       </div>
     </div>
 
-    <div style="margin-bottom:12px; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.28); border-radius:12px; padding:12px;">
-      <a id="line-oa-btn" class="btn green" href="#" target="_blank" rel="noopener" style="width:100%;">
-        💬 แอด LINE ส่งสลิปเพื่อรับรหัสปลดล็อกทันที
-      </a>
+    <!-- Auto-Verify Slip Section (enabled when SLIP_VERIFY_API is configured on Cloudflare Worker) -->
+    <div id="auto-slip-box" class="step-box" style="display:none;">
+      <div class="step-label">ปลดล็อกอัตโนมัติ 24 ชม. (แนบรูปสลิปโอนเงินเพื่อตรวจสอบทันที)</div>
+      <input type="file" id="slip-file" accept="image/*" />
+      <button class="emerald" style="width:100%; margin-top:8px;" id="verify-slip-btn" onclick="submitSlipForAutoVerify()">ตรวจสอบสลิปและปลดล็อกทันที</button>
+      <div id="slip-status" class="ok-msg"></div>
+      <div id="slip-err" class="err-msg"></div>
+    </div>
+
+    <!-- Fallback / Manual LINE Support Section -->
+    <div class="step-box" id="line-box">
+      <div class="step-label">รับรหัสปลดล็อกหรือแจ้งปัญหาการใช้งานทาง LINE</div>
+      <a id="line-oa-btn" class="btn emerald" href="#" target="_blank" rel="noopener" style="width:100%;">แอด LINE ส่งสลิปเพื่อรับรหัสปลดล็อก</a>
       <div id="line-qr-box" style="display:none; text-align:center; margin-top:10px;">
-        <div style="font-size:11.5px; color:var(--muted); margin-bottom:6px;">หรือใช้มือถือสแกน QR LINE ด้านล่างเพื่อส่งสลิป (สำหรับผู้ใช้คอมพ์):</div>
-        <img id="line-qr-img" src="line_qr.jpg" alt="LINE QR" style="width:128px; height:128px; border-radius:8px; background:#fff; padding:4px;" />
+        <div style="font-size:11.5px; color:var(--ink-muted); margin-bottom:6px;">สำหรับผู้ใช้งานบนคอมพิวเตอร์ สามารถสแกน QR LINE ด้านล่างเพื่อส่งสลิป</div>
+        <img id="line-qr-img" src="line_qr.jpg" alt="LINE QR" style="width:116px; height:116px; border:1px solid var(--border); border-radius:6px; padding:3px; background:#fff;" />
       </div>
     </div>
 
-    <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:4px;">มีรหัสปลดล็อกแล้ว? กรอกที่นี่ (เช่น KY-122201-A9F2):</label>
-    <input type="text" id="unlock-code" placeholder="กรอกรหัสปลดล็อกที่ได้รับทาง LINE" />
-    <div id="unlock-err" style="font-size:12px; color:#fca5a5; margin-bottom:8px; display:none;"></div>
+    <div class="step-box" style="margin-bottom:14px;">
+      <div class="step-label">กรอกรหัสปลดล็อก (เช่น KY-122201-A9F2)</div>
+      <input type="text" id="unlock-code" placeholder="กรอกรหัสปลดล็อกที่ได้รับ" />
+      <div id="unlock-err" class="err-msg"></div>
+    </div>
+
     <div class="btn-row" style="justify-content:flex-end;">
-      <button onclick="closeUnlockModal()">ปิด</button>
-      <button class="primary" onclick="confirmUnlock()">🔓 ยืนยันปลดล็อก & ดาวน์โหลด</button>
+      <button onclick="closeUnlockModal()">ปิดหน้าต่าง</button>
+      <button class="primary" onclick="confirmUnlock()">ยืนยันรหัสและดาวน์โหลดไฟล์</button>
     </div>
   </div>
 </div>
@@ -352,19 +462,22 @@
 <script>
 const CFG = Object.assign(
   {
-    PROMPTPAY_ID: "0800000000",
-    ACCOUNT_DISPLAY_NAME: "ตั้งชื่อบัญชีใน config.js",
-    LINE_OA_URL: "https://line.me/R/ti/p/@yourlineid",
+    QR_IMAGE_URL: "promptpay_qr.jpg",
+    PROMPTPAY_ID: "",
+    ACCOUNT_DISPLAY_NAME: "นาย ชัยอนันต์ กอบกระโทก (กสิกรไทย xxx-x-x9153-x)",
+    LINE_OA_URL: "https://line.me/ti/p/VE9RFEcAwk",
+    LINE_QR_IMAGE_URL: "line_qr.jpg",
     PRICE_THB: 99,
     MONTHLY_PRICE_THB: 299,
     UNLOCK_SALT: "KRATOBYOD-HOLDCO-2026",
-    TELEMETRY_ENDPOINT: "/api/telemetry",
+    SLIP_VERIFY_API: "",
+    TELEMETRY_ENDPOINT: "",
   },
   window.KRATOBYOD_CONFIG || {}
 );
 
-document.getElementById("price-display").innerHTML = `${CFG.PRICE_THB} ฿ <span style="font-size:14px; font-weight:500; color:var(--muted);">/ รอบนี้</span>`;
-document.getElementById("price-sub").innerHTML = `จ่ายครั้งเดียวผ่าน PromptPay ไม่ผูกบัตรรายเดือน<br/>(หรือแพ็กเกจเหมาเดือน ${CFG.MONTHLY_PRICE_THB} ฿/เดือน)`;
+document.getElementById("price-display").textContent = `${CFG.PRICE_THB} บาท`;
+document.getElementById("price-sub").textContent = `ชำระครั้งเดียวผ่าน PromptPay (ปลดล็อก Export รอบนี้ครบทุกไฟล์ หรือเหมาเดือน ${CFG.MONTHLY_PRICE_THB} บาท)`;
 
 const ORDER_HEADER_SIGNALS = [
   "หมายเลขคำสั่งซื้อ", "order id", "order_id", "order sn", "order/adjustment id",
@@ -390,7 +503,6 @@ function sendTelemetry(eventName, amountThb = 0) {
 }
 sendTelemetry("page_visit");
 
-// --- RFC-4180 CSV -> Matrix ---
 function parseCsvMatrix(text) {
   const clean = text.replace(/^\uFEFF/, "");
   const rows = [];
@@ -417,9 +529,7 @@ function scoreHeaderRow(row, signals) {
   const lower = row.map((c) => String(c || "").toLowerCase().trim()).filter(Boolean);
   if (lower.length < 2) return 0;
   let score = 0;
-  for (const sig of signals) {
-    if (lower.some((cell) => cell.includes(sig))) score++;
-  }
+  for (const sig of signals) if (lower.some((cell) => cell.includes(sig))) score++;
   return score;
 }
 
@@ -430,12 +540,7 @@ function extractBestTableFromSheets(sheets, signals) {
     for (let i = 0; i < limit; i++) {
       let sc = scoreHeaderRow(rows[i], signals);
       if (sc > 0 && /(income|order|settlement|รายรับ)/i.test(name)) sc += 1;
-      if (sc > bestScore) {
-        bestScore = sc;
-        bestSheet = name;
-        bestHeaderIdx = i;
-        bestRows = rows;
-      }
+      if (sc > bestScore) { bestScore = sc; bestSheet = name; bestHeaderIdx = i; bestRows = rows; }
     }
   }
   if (!bestRows.length) return { sheetName: "", headerRow: 0, records: [] };
@@ -472,24 +577,18 @@ function pickCol(obj, candidates) {
   return undefined;
 }
 
-let rawOrders = [];
-let rawBankRows = [];
+let rawOrders = [], rawBankRows = [];
 let parseMeta = { sheetName: "", headerRow: 1, fileName: "" };
-let lastReport = null;
-let isUnlocked = false;
+let lastReport = null, isUnlocked = false;
 
 function reconcile(orders, bankRows, cogsPct) {
-  // Anti-Double-Count Guard for Shopee dual Order + SKU rows
   const viewByVals = orders.map((r) => String(pickCol(r, ["เรียงตาม", "view by", "ดูตาม", "level"]) || "").trim().toLowerCase());
   const hasOrderAndSku = viewByVals.includes("order") && (viewByVals.includes("sku") || viewByVals.includes("item"));
   let skippedSkuRows = 0;
 
   const filtered = [];
   orders.forEach((r, idx) => {
-    if (hasOrderAndSku && viewByVals[idx] !== "order") {
-      skippedSkuRows++;
-      return;
-    }
+    if (hasOrderAndSku && viewByVals[idx] !== "order") { skippedSkuRows++; return; }
     const oid = String(pickCol(r, ["หมายเลขคำสั่งซื้อ", "order/adjustment id", "order id", "order_id", "order sn", "รหัสคำสั่งซื้อ"]) || "").trim();
     if (/^(total|รวม|รวมทั้งหมด|summary)$/i.test(oid)) return;
     filtered.push(r);
@@ -521,7 +620,6 @@ function reconcile(orders, bankRows, cogsPct) {
       "total earnings from order", "net payout", "net amount", "payout"
     ]);
     const netPayout = rawNet !== undefined && rawNet !== "" ? toNum(rawNet) : Math.round((gross - explicitTotalFee) * 100) / 100;
-
     const totalFee = explicitTotalFee > 0 ? explicitTotalFee : Math.max(0, gross - netPayout);
     const feePct = gross > 0 ? (totalFee / gross) * 100 : 0;
 
@@ -545,12 +643,12 @@ function reconcile(orders, bankRows, cogsPct) {
   const feeVat7 = Math.round((totalFees * 7 / 107) * 100) / 100;
 
   const feeBreakdown = [
-    { label: "ค่าคอมมิชชั่น (Commission)", val: sum((x) => x.commFee) },
-    { label: "ค่าธุรกรรม (Transaction Fee)", val: sum((x) => x.txnFee) },
-    { label: "ค่าบริการแคมเปญ (FSS/CCB)", val: sum((x) => x.svcFee) },
-    { label: "โค้ดส่วนลดร้านค้า (Voucher)", val: sum((x) => x.voucher) },
-    { label: "ค่าจัดส่งที่ร้านแบกรับ", val: sum((x) => x.shipFee) },
-    { label: "ค่านายหน้า Affiliate / Creator", val: sum((x) => x.affFee) },
+    { label: "หัก ค่าคอมมิชชั่นแพลตฟอร์ม (Commission Fee)", val: sum((x) => x.commFee) },
+    { label: "หัก ค่าธรรมเนียมการทำธุรกรรม (Transaction Fee)", val: sum((x) => x.txnFee) },
+    { label: "หัก ค่าบริการแคมเปญ (FSS / CCB Service Fee)", val: sum((x) => x.svcFee) },
+    { label: "หัก โค้ดส่วนลดที่ร้านค้ารับภาระ (Seller Voucher)", val: sum((x) => x.voucher) },
+    { label: "หัก ค่าจัดส่งที่ผู้ขายรับผิดชอบ (Shipping Fee)", val: sum((x) => x.shipFee) },
+    { label: "หัก ค่านายหน้าครีเอเตอร์ (Affiliate Commission)", val: sum((x) => x.affFee) },
   ].filter((b) => b.val > 0);
 
   let bankTotal = null, bankDiff = null;
@@ -581,48 +679,64 @@ function renderReport(rep) {
   document.getElementById("results").style.display = "block";
 
   const chips = [];
-  if (parseMeta.sheetName) chips.push(`<span class="meta-chip">📄 ชีตที่ตรวจพบ: ${parseMeta.sheetName} (หัวตารางบรรทัดที่ ${parseMeta.headerRow})</span>`);
-  if (rep.skippedSkuRows > 0) chips.push(`<span class="meta-chip guard">🛡️ กันยอดเบิ้ล 2 เท่า: ตัดแถวย่อย SKU ออก ${rep.skippedSkuRows} แถวอัตโนมัติ (นับเฉพาะ Order)</span>`);
+  if (parseMeta.sheetName) chips.push(`<span class="meta-pill">ชีตที่ตรวจสอบ: ${parseMeta.sheetName} (หัวตารางบรรทัดที่ ${parseMeta.headerRow})</span>`);
+  if (rep.skippedSkuRows > 0) chips.push(`<span class="meta-pill ok">คัดกรองแถวย่อย SKU ออก ${rep.skippedSkuRows} แถวอัตโนมัติ (ป้องกันยอดขายเบิ้ล 2 เท่า)</span>`);
   document.getElementById("parse-meta").innerHTML = chips.join("");
 
   const taxDiff = rep.totalGross - rep.totalNet;
-  let alertHtml = `⚠️ <strong>เตือนเรื่องภาษีสรรพากร:</strong> ยอดขายเต็มที่ต้องลงบัญชีเป็นรายรับคือ <strong>${fmt(rep.totalGross)} ฿</strong> (ไม่ใช่ยอดโอนเข้าบัญชี ${fmt(rep.totalNet)} ฿) — ส่วนต่างค่าธรรมเนียม <strong>${fmt(taxDiff)} ฿</strong> ต้องแยกเป็นค่าใช้จ่าย (มีภาษีซื้อแฝง ~${fmt(rep.feeVat7)} ฿ ที่ขอใบกำกับภาษีจากแพลตฟอร์มมาเครดิตได้)`;
+  let noticeHtml = `<strong>หมายเหตุทางบัญชีและภาษี:</strong> รายรับที่ต้องพิจารณาบันทึกบัญชีคือยอดขายเต็ม <strong>${fmt(rep.totalGross)} บาท</strong> (มิใช่ยอดเงินโอนเข้าบัญชีสุทธิ ${fmt(rep.totalNet)} บาท) โดยส่วนต่างค่าธรรมเนียมรวม <strong>${fmt(taxDiff)} บาท</strong> ควรแยกบันทึกเป็นค่าใช้จ่ายและขอใบกำกับภาษีค่าธรรมเนียมจากแพลตฟอร์ม (ประมาณการภาษีซื้อ 7% อยู่ที่ ${fmt(rep.feeVat7)} บาท)`;
   if (rep.bankTotal !== null) {
-    const diffStr = Math.abs(rep.bankDiff) < 1
-      ? `✅ Statement ธนาคารตรงเป๊ะ (${fmt(rep.bankTotal)} ฿)`
-      : `🚨 Statement ธนาคาร (${fmt(rep.bankTotal)} ฿) ไม่ตรงกับยอดโอนหลังบ้าน ต่างกัน <strong>${rep.bankDiff > 0 ? "+" : ""}${fmt(rep.bankDiff)} ฿</strong>`;
-    alertHtml += `<div style="margin-top:6px;">🏦 <strong>ผลกระทบยอดธนาคาร:</strong> ${diffStr}</div>`;
+    const bankMsg = Math.abs(rep.bankDiff) < 1
+      ? `ยอดเงินเข้าใน Statement ธนาคาร (${fmt(rep.bankTotal)} บาท) ตรงกับยอดโอนสุทธิในรายงาน`
+      : `พบผลต่างกับ Statement ธนาคาร: ยอดเข้าจริง ${fmt(rep.bankTotal)} บาท เทียบกับยอดโอนรายงาน ${fmt(rep.totalNet)} บาท (ต่างกัน <strong>${rep.bankDiff > 0 ? "+" : ""}${fmt(rep.bankDiff)} บาท</strong>)`;
+    noticeHtml += `<div style="margin-top:6px;"><strong>ผลกระทบยอดธนาคาร:</strong> ${bankMsg}</div>`;
   }
-  const alertEl = document.getElementById("tax-alert");
-  alertEl.innerHTML = alertHtml;
-  alertEl.className = rep.lossOrders.length > 0 || (rep.bankDiff && Math.abs(rep.bankDiff) >= 1) ? "alert-box" : "alert-box ok";
+  const noticeEl = document.getElementById("tax-alert");
+  noticeEl.innerHTML = noticeHtml;
+  noticeEl.className = (rep.bankDiff && Math.abs(rep.bankDiff) >= 1) ? "notice danger" : (rep.lossOrders.length > 0 ? "notice" : "notice ok");
 
   document.getElementById("kpi-cards").innerHTML = `
-    <div class="kpi"><div class="kpi-label">ยอดขายเต็ม (ยื่นสรรพากร)</div><div class="kpi-val c-blue">${fmt(rep.totalGross)} ฿</div><div class="kpi-sub">รวม ${rep.rows.length.toLocaleString()} ออเดอร์</div></div>
-    <div class="kpi"><div class="kpi-label">เงินโอนเข้าบัญชีสุทธิ (Net Payout)</div><div class="kpi-val c-green">${fmt(rep.totalNet)} ฿</div><div class="kpi-sub">กำไรสุทธิหลังหักต้นทุน: ${fmt(rep.totalProfit)} ฿</div></div>
-    <div class="kpi"><div class="kpi-label">ค่าธรรมเนียมแฝงที่โดนหักจริง</div><div class="kpi-val c-amber">${fmt(rep.totalFees)} ฿</div><div class="kpi-sub">โดนแพลตฟอร์มกิน <strong>${rep.takeRate.toFixed(1)}%</strong> ของยอดขาย</div></div>
-    <div class="kpi"><div class="kpi-label">ออเดอร์ขายแล้วขาดทุน / ผิดปกติ</div><div class="kpi-val ${rep.lossOrders.length > 0 ? "c-red" : "c-green"}">${rep.lossOrders.length} / ${rep.anomalies.length}</div><div class="kpi-sub">ขาดทุนสะสม ${fmt(Math.abs(rep.lossAmount))} ฿ จากออเดอร์ติดลบ</div></div>
+    <div class="kpi"><div class="kpi-label">ยอดขายเต็ม (รายรับพึงประเมิน)</div><div class="kpi-val v-navy">${fmt(rep.totalGross)} ฿</div><div class="kpi-sub">จำนวน ${rep.rows.length.toLocaleString()} คำสั่งซื้อ</div></div>
+    <div class="kpi"><div class="kpi-label">ยอดเงินโอนสุทธิ (Net Payout)</div><div class="kpi-val v-emerald">${fmt(rep.totalNet)} ฿</div><div class="kpi-sub">กำไรสุทธิประมาณการ: ${fmt(rep.totalProfit)} ฿</div></div>
+    <div class="kpi"><div class="kpi-label">ค่าธรรมเนียมและส่วนลดรวม</div><div class="kpi-val v-warn">${fmt(rep.totalFees)} ฿</div><div class="kpi-sub">คิดเป็น ${rep.takeRate.toFixed(2)}% ของยอดขายเต็ม</div></div>
+    <div class="kpi"><div class="kpi-label">ออเดอร์ขาดทุน / ค่าฟีสูงผิดปกติ</div><div class="kpi-val ${rep.lossOrders.length > 0 ? "v-danger" : "v-emerald"}">${rep.lossOrders.length} / ${rep.anomalies.length}</div><div class="kpi-sub">ขาดทุนสะสม ${fmt(Math.abs(rep.lossAmount))} ฿ จากรายการติดลบ</div></div>
   `;
 
-  const maxFee = Math.max(1, ...rep.feeBreakdown.map((b) => b.val));
-  document.getElementById("fee-bars").innerHTML = rep.feeBreakdown.map((b) => {
-    const pct = rep.totalGross > 0 ? ((b.val / rep.totalGross) * 100).toFixed(1) : "0.0";
-    const width = Math.max(3, Math.round((b.val / maxFee) * 100));
-    return `<div class="bar-row"><div>${b.label}</div><div class="bar-track"><div class="bar-fill" style="width:${width}%"></div></div><div style="text-align:right; font-family:var(--mono);">${fmt(b.val)} ฿ (${pct}%)</div></div>`;
-  }).join("") || '<div style="color:var(--muted); font-size:13px;">ไม่พบคอลัมน์ค่าธรรมเนียมย่อย (คำนวณจากยอดขายเต็ม - ยอดโอนสุทธิ)</div>';
+  // Accounting Reconciliation Statement Table
+  const stmtRows = [
+    `<tr><td><strong>ยอดขายสินค้ารวมก่อนหักค่าธรรมเนียม (Gross Sales)</strong></td><td class="num"><strong>${fmt(rep.totalGross)} ฿</strong></td><td class="num" style="color:var(--ink-muted)">100.0%</td></tr>`,
+  ];
+  if (rep.feeBreakdown.length > 0) {
+    for (const b of rep.feeBreakdown) {
+      const pct = rep.totalGross > 0 ? ((b.val / rep.totalGross) * 100).toFixed(2) : "0.00";
+      stmtRows.push(`<tr><td style="padding-left:18px; color:var(--ink-secondary)">${b.label}</td><td class="num" style="color:var(--warn)">-${fmt(b.val)} ฿</td><td class="num" style="color:var(--ink-muted)">${pct}%</td></tr>`);
+    }
+  } else {
+    stmtRows.push(`<tr><td style="padding-left:18px; color:var(--ink-secondary)">หัก ค่าธรรมเนียมรวมจากแพลตฟอร์ม</td><td class="num" style="color:var(--warn)">-${fmt(rep.totalFees)} ฿</td><td class="num" style="color:var(--ink-muted)">${rep.takeRate.toFixed(2)}%</td></tr>`);
+  }
+  stmtRows.push(`<tr class="total"><td>ยอดเงินโอนเข้าบัญชีสุทธิ (Net Settlement Payout)</td><td class="num" style="color:var(--emerald)">${fmt(rep.totalNet)} ฿</td><td class="num">${(100 - rep.takeRate).toFixed(2)}%</td></tr>`);
+  stmtRows.push(`<tr><td style="color:var(--ink-muted); font-size:12.5px;">ประมาณการภาษีซื้อ 7% ที่แฝงอยู่ในค่าธรรมเนียม (สำหรับร้านจด VAT)</td><td class="num" style="color:var(--ink-secondary); font-size:12.5px;">${fmt(rep.feeVat7)} ฿</td><td class="num"></td></tr>`);
+  if (rep.bankTotal !== null) {
+    stmtRows.push(`<tr><td style="color:var(--navy); font-weight:600;">ยอดเงินรับเข้าจริงตาม Statement ธนาคาร</td><td class="num" style="font-weight:600;">${fmt(rep.bankTotal)} ฿</td><td class="num" style="color:${Math.abs(rep.bankDiff) >= 1 ? "var(--danger)" : "var(--emerald)"}; font-weight:600;">ต่าง ${rep.bankDiff > 0 ? "+" : ""}${fmt(rep.bankDiff)} ฿</td></tr>`);
+  }
+  document.getElementById("stmt-table").innerHTML = stmtRows.join("");
 
   const displayList = rep.anomalies.length > 0 ? rep.anomalies : rep.rows;
-  const shown = isUnlocked ? displayList.slice(0, 40) : displayList.slice(0, 8);
+  const shown = isUnlocked ? displayList.slice(0, 50) : displayList.slice(0, 8);
   document.getElementById("anomaly-subtitle").textContent =
-    `พบทั้งหมด ${rep.anomalies.length} ออเดอร์ที่น่าจับตา (ขาดทุน ${rep.lossOrders.length} ออเดอร์, ค่าฟีเกิน 22% อีก ${rep.anomalies.length - rep.lossOrders.length} ออเดอร์) — แสดง ${shown.length} รายการ`;
+    `พบรายการที่น่าตรวจสอบทั้งหมด ${rep.anomalies.length} รายการ (ขาดทุน ${rep.lossOrders.length} รายการ, โดนหักเกิน 22% อีก ${rep.anomalies.length - rep.lossOrders.length} รายการ) — แสดงตัวอย่าง ${shown.length} รายการแรก`;
 
   document.getElementById("preview-tbody").innerHTML = shown.map((r) => `
     <tr>
-      <td style="font-family:var(--mono)">${r.orderId}</td>
-      <td>${r.platform}</td><td>${r.date}</td><td>${fmt(r.gross)} ฿</td>
-      <td class="c-amber">${fmt(r.totalFee)} ฿</td><td>${r.feePct.toFixed(1)}%</td><td>${fmt(r.netPayout)} ฿</td>
-      <td class="${r.profit < 0 ? "c-red" : "c-green"}" style="font-weight:700;">${r.profit >= 0 ? "+" : ""}${fmt(r.profit)} ฿</td>
-      <td>${r.flag === "LOSS" ? '<span class="tag t-red">ขาดทุน</span>' : r.flag === "HIGH_FEE" ? '<span class="tag t-amber">ค่าฟีสูง</span>' : '<span class="tag t-green">ปกติ</span>'}</td>
+      <td style="font-family:var(--mono); font-size:12.5px;">${r.orderId}</td>
+      <td>${r.platform}</td>
+      <td>${r.date}</td>
+      <td class="num">${fmt(r.gross)}</td>
+      <td class="num" style="color:var(--warn)">${fmt(r.totalFee)}</td>
+      <td class="num">${r.feePct.toFixed(1)}%</td>
+      <td class="num">${fmt(r.netPayout)}</td>
+      <td class="num" style="font-weight:600; color:${r.profit < 0 ? "var(--danger)" : "var(--emerald)"}">${r.profit >= 0 ? "+" : ""}${fmt(r.profit)}</td>
+      <td>${r.flag === "LOSS" ? '<span class="status-pill s-loss">ขาดทุน</span>' : r.flag === "HIGH_FEE" ? '<span class="status-pill s-fee">ค่าฟีสูง</span>' : '<span class="status-pill s-ok">ปกติ</span>'}</td>
     </tr>
   `).join("");
 
@@ -639,7 +753,6 @@ function recomputeIfLoaded() {
   }
 }
 
-// --- Built-in Realistic Sample Generator (includes Shopee dual Order/SKU rows to prove anti-double-count!) ---
 function buildSampleCSVs() {
   const orderLines = [
     "หมายเลขคำสั่งซื้อ,เรียงตาม,แพลตฟอร์ม,วันที่สั่งซื้อ,ยอดขายเต็ม,ค่าคอมมิชชั่น,ค่าธรรมเนียมการทำธุรกรรม,ค่าบริการ,ค่าจัดส่งที่ผู้ขายรับผิดชอบ,โค้ดส่วนลดผู้ขาย,ค่า Affiliate,ยอดเงินโอนสุทธิ"
@@ -659,10 +772,7 @@ function buildSampleCSVs() {
     const net = Math.round((gross - comm - txn - svc - ship - voucher - aff) * 100) / 100;
     totalSettled += net;
     orderLines.push(`${id},Order,${isTT ? "TikTok Shop" : "Shopee"},2026-12-${day},${gross},${comm},${txn},${svc},${ship},${voucher},${aff},${net}`);
-    if (!isTT) {
-      // Simulate Shopee's grey SKU sub-row so users see our anti-double-count filter in action!
-      orderLines.push(`${id},SKU,Shopee,2026-12-${day},${gross},0,0,0,0,0,0,0`);
-    }
+    if (!isTT) orderLines.push(`${id},SKU,Shopee,2026-12-${day},${gross},0,0,0,0,0,0,0`);
   }
   const bankLines = [
     "วันที่,รายละเอียด,เงินเข้า",
@@ -675,12 +785,12 @@ function buildSampleCSVs() {
 
 function loadSampleData() {
   const { orderCsv, bankCsv } = buildSampleCSVs();
-  parseMeta = { sheetName: "Income (Sample)", headerRow: 1, fileName: "sample.csv" };
+  parseMeta = { sheetName: "Income (ข้อมูลจำลอง)", headerRow: 1, fileName: "sample.csv" };
   rawOrders = extractBestTableFromSheets([{ name: "Income", rows: parseCsvMatrix(orderCsv) }], ORDER_HEADER_SIGNALS).records;
   rawBankRows = extractBestTableFromSheets([{ name: "Bank", rows: parseCsvMatrix(bankCsv) }], BANK_HEADER_SIGNALS).records;
   document.getElementById("order-error").textContent = "";
-  document.getElementById("order-status").textContent = "✓ โหลดไฟล์ตัวอย่างแล้ว (120 ออเดอร์ Shopee + TikTok Shop)";
-  document.getElementById("bank-status").textContent = `✓ โหลด Statement ธนาคารตัวอย่างแล้ว (${rawBankRows.length} รอบโอน)`;
+  document.getElementById("order-status").textContent = "โหลดข้อมูลตัวอย่างแล้ว (120 คำสั่งซื้อ Shopee และ TikTok Shop)";
+  document.getElementById("bank-status").textContent = `โหลด Statement ตัวอย่างแล้ว (${rawBankRows.length} รอบโอน)`;
   recomputeIfLoaded();
   sendTelemetry("free_proof_completed");
 }
@@ -692,10 +802,7 @@ function downloadFile(filename, content) {
   a.href = url; a.download = filename; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-
-function downloadSampleCSV() {
-  downloadFile("sample_shopee_tiktok_orders.csv", buildSampleCSVs().orderCsv);
-}
+function downloadSampleCSV() { downloadFile("sample_shopee_tiktok_orders.csv", buildSampleCSVs().orderCsv); }
 
 function exportAccountingCSV() {
   if (!lastReport) return;
@@ -720,42 +827,73 @@ function exportAnomaliesCSV() {
 }
 
 function openUnlockModal() {
-  const modal = document.getElementById("unlock-modal");
   document.getElementById("unlock-err").style.display = "none";
+  document.getElementById("slip-err").style.display = "none";
+  document.getElementById("slip-status").style.display = "none";
   document.getElementById("qr-amount-text").textContent = `${Number(CFG.PRICE_THB).toFixed(2)} บาท`;
+  document.getElementById("qr-amount-inline").textContent = Number(CFG.PRICE_THB).toFixed(2);
   document.getElementById("qr-account-text").textContent = CFG.ACCOUNT_DISPLAY_NAME;
   document.getElementById("line-oa-btn").href = CFG.LINE_OA_URL;
+
   if (CFG.LINE_QR_IMAGE_URL) {
     document.getElementById("line-qr-img").src = CFG.LINE_QR_IMAGE_URL;
     document.getElementById("line-qr-box").style.display = "block";
   }
-  const needsLineConfig = !CFG.LINE_OA_URL || CFG.LINE_OA_URL.includes("@yourlineid");
-  document.getElementById("config-warn").style.display = needsLineConfig ? "block" : "none";
+  // Show 24/7 hands-free slip verifier automatically when Cloudflare Worker URL is configured!
+  document.getElementById("auto-slip-box").style.display = CFG.SLIP_VERIFY_API ? "block" : "none";
 
   const qrBox = document.getElementById("qr-svg-container");
-  const bannerEl = document.getElementById("qr-banner-el");
   const saveWrap = document.getElementById("qr-save-wrap");
-
   if (CFG.QR_IMAGE_URL) {
-    bannerEl.style.display = "none";
-    qrBox.innerHTML = `<img src="${CFG.QR_IMAGE_URL}" alt="PromptPay QR" style="width:100%; max-width:255px; border-radius:10px; display:block; margin:0 auto; border:1px solid #e2e8f0;" />`;
+    qrBox.innerHTML = `<img src="${CFG.QR_IMAGE_URL}" alt="PromptPay QR" />`;
     document.getElementById("qr-save-btn").href = CFG.QR_IMAGE_URL;
     saveWrap.style.display = "block";
   } else {
-    bannerEl.style.display = "block";
     saveWrap.style.display = "none";
     try {
       const { svg } = window.KratobPay.renderPromptPayQrSvg(CFG.PROMPTPAY_ID, Number(CFG.PRICE_THB), 210);
       qrBox.innerHTML = svg;
     } catch (err) {
-      qrBox.innerHTML = `<div style="color:#b91c1c; font-size:12px; padding:12px;">${err.message}</div>`;
+      qrBox.innerHTML = `<div style="color:#b42318; font-size:12px;">${err.message}</div>`;
     }
   }
-  modal.style.display = "flex";
+  document.getElementById("unlock-modal").style.display = "flex";
 }
 
-function closeUnlockModal() {
-  document.getElementById("unlock-modal").style.display = "none";
+function closeUnlockModal() { document.getElementById("unlock-modal").style.display = "none"; }
+
+async function submitSlipForAutoVerify() {
+  const input = document.getElementById("slip-file");
+  const errEl = document.getElementById("slip-err");
+  const okEl = document.getElementById("slip-status");
+  const btn = document.getElementById("verify-slip-btn");
+  errEl.style.display = "none"; okEl.style.display = "none";
+
+  if (!input.files || !input.files[0]) {
+    errEl.textContent = "กรุณาเลือกรูปสลิปการโอนเงินก่อนกดตรวจสอบ";
+    errEl.style.display = "block"; return;
+  }
+  btn.disabled = true; btn.textContent = "กำลังตรวจสอบสลิปกับธนาคาร...";
+  try {
+    const fd = new FormData();
+    fd.append("file", input.files[0]);
+    const resp = await fetch(CFG.SLIP_VERIFY_API, { method: "POST", body: fd });
+    const data = await resp.json();
+    if (data.ok && data.unlock_code) {
+      okEl.textContent = `ตรวจสอบสลิปสำเร็จ! รหัสปลดล็อก: ${data.unlock_code}`;
+      okEl.style.display = "block";
+      document.getElementById("unlock-code").value = data.unlock_code;
+      setTimeout(() => confirmUnlock(), 600);
+    } else {
+      errEl.textContent = data.error || "ไม่สามารถตรวจสอบสลิปได้ กรุณาส่งสลิปทาง LINE เพื่อปลดล็อก";
+      errEl.style.display = "block";
+    }
+  } catch (_) {
+    errEl.textContent = "เชื่อมต่อระบบตรวจสลิปอัตโนมัติไม่สำเร็จ กรุณาส่งสลิปทาง LINE ด้านล่างครับ";
+    errEl.style.display = "block";
+  } finally {
+    btn.disabled = false; btn.textContent = "ตรวจสอบสลิปและปลดล็อกทันที";
+  }
 }
 
 function confirmUnlock() {
@@ -769,53 +907,39 @@ function confirmUnlock() {
     recomputeIfLoaded();
     exportAccountingCSV();
   } else {
-    errEl.textContent = "รหัสปลดล็อกไม่ถูกต้อง กรุณาตรวจสอบรหัสที่ได้รับทางแชท LINE ครับ";
+    errEl.textContent = "รหัสปลดล็อกไม่ถูกต้อง กรุณาตรวจสอบรหัสอีกครั้ง";
     errEl.style.display = "block";
   }
 }
 
-function demoUnlock() {
-  isUnlocked = true;
-  recomputeIfLoaded();
-}
-
 function bindFileDrop(dropId, inputId, statusId, errorId, isBank) {
-  const drop = document.getElementById(dropId);
-  const input = document.getElementById(inputId);
-
+  const drop = document.getElementById(dropId), input = document.getElementById(inputId);
   const handleFile = async (file) => {
     if (!file) return;
     document.getElementById(errorId).textContent = "";
     try {
       let sheets;
       if (/\.xlsx$/i.test(file.name)) {
-        const buf = await file.arrayBuffer();
-        sheets = await window.KratobXlsx.readXlsxSheets(buf);
+        sheets = await window.KratobXlsx.readXlsxSheets(await file.arrayBuffer());
       } else {
-        const txt = await file.text();
-        sheets = [{ name: file.name, rows: parseCsvMatrix(txt) }];
+        sheets = [{ name: file.name, rows: parseCsvMatrix(await file.text()) }];
       }
-
       const extracted = extractBestTableFromSheets(sheets, isBank ? BANK_HEADER_SIGNALS : ORDER_HEADER_SIGNALS);
-      if (!extracted.records.length) {
-        throw new Error("ไม่พบตารางข้อมูลในไฟล์นี้ กรุณาตรวจว่าเป็นไฟล์ Export รายรับ/ออเดอร์จาก Shopee หรือ TikTok Shop");
-      }
-
+      if (!extracted.records.length) throw new Error("ไม่พบตารางข้อมูลในไฟล์นี้ กรุณาตรวจสอบว่าเป็นไฟล์รายงานจาก Shopee หรือ TikTok Shop");
       if (isBank) {
         rawBankRows = extracted.records;
-        document.getElementById(statusId).textContent = `✓ อ่าน Statement แล้ว: ${file.name} (${extracted.records.length} รายการ)`;
+        document.getElementById(statusId).textContent = `นำเข้า Statement สำเร็จ: ${file.name} (${extracted.records.length} รายการ)`;
       } else {
         rawOrders = extracted.records;
         parseMeta = { sheetName: extracted.sheetName, headerRow: extracted.headerRow, fileName: file.name };
-        document.getElementById(statusId).textContent = `✓ อ่านไฟล์แล้ว: ${file.name} (ชีต '${extracted.sheetName}', ${extracted.records.length} แถว)`;
+        document.getElementById(statusId).textContent = `นำเข้าไฟล์สำเร็จ: ${file.name} (ชีต '${extracted.sheetName}', ${extracted.records.length} แถว)`;
         sendTelemetry("free_proof_completed");
       }
       recomputeIfLoaded();
     } catch (err) {
-      document.getElementById(errorId).textContent = `❌ ${err.message || "อ่านไฟล์ไม่สำเร็จ"}`;
+      document.getElementById(errorId).textContent = err.message || "อ่านไฟล์ไม่สำเร็จ";
     }
   };
-
   input.addEventListener("change", (e) => handleFile(e.target.files[0]));
   drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("dragover"); });
   drop.addEventListener("dragleave", () => drop.classList.remove("dragover"));
