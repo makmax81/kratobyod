@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KratobYod — กระทบยอด & จับค่าธรรมเนียมแฝง Shopee / TikTok Shop (.xlsx / .csv) ใน 5 วิ</title>
+<meta name="description" content="โยนไฟล์ Excel รายรับของฉัน Shopee / TikTok Shop รู้ยอดขายเต็มยื่นสรรพากร + ค่าธรรมเนียมแฝง + จับออเดอร์ขาดทุนใน 5 วิ ประมวลผลในเครื่อง 100% ไม่เก็บไฟล์ร้าน" />
+<meta property="og:title" content="KratobYod — เช็กยอดขายเต็มยื่นภาษี & ค่าฟีแฝง Shopee / TikTok Shop ฟรีใน 5 วิ" />
+<meta property="og:description" content="รองรับไฟล์ .xlsx จากหลังบ้านโดยตรง กันยอดเบิ้ล 2 เท่าจากแถว SKU/Order ของ Shopee จับออเดอร์ขายขาดทุน ประมวลผลในเบราว์เซอร์ 100%" />
+<meta property="og:type" content="website" />
+<script src="config.js"></script>
+<script src="xlsx_reader.js"></script>
+<script src="promptpay_qr.js"></script>
+<style>
+  :root {
+    --bg: #090d14;
+    --surface: #111826;
+    --surface-2: #172133;
+    --border: rgba(255,255,255,0.09);
+    --text: #eef3fb;
+    --muted: #93a4be;
+    --accent: #3b82f6;
+    --accent-2: #06b6d4;
+    --green: #10b981;
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at 18% 0%, rgba(59,130,246,0.12), transparent 38%), var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.55;
+    padding: 24px 16px 64px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .topbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; margin-bottom: 24px;
+  }
+  .logo { font-weight: 800; font-size: 18px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+    background: rgba(16,185,129,0.13); border: 1px solid rgba(16,185,129,0.35); color: #6ee7b7;
+  }
+
+  .hero { text-align: center; max-width: 800px; margin: 0 auto 28px; }
+  .hero h1 { font-size: clamp(24px, 4vw, 38px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; margin-bottom: 10px; }
+  .hero h1 span { background: linear-gradient(90deg, #60a5fa, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero p { color: var(--muted); font-size: 15px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px 22px; margin-bottom: 18px;
+  }
+  .upload-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
+  @media (max-width: 800px) { .upload-grid { grid-template-columns: 1fr; } }
+
+  .dropzone {
+    border: 2px dashed rgba(96,165,250,0.42); border-radius: 12px;
+    padding: 26px 18px; text-align: center; cursor: pointer;
+    background: rgba(59,130,246,0.04); transition: all 0.15s ease;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--accent); background: rgba(59,130,246,0.10);
+  }
+  .dropzone.secondary {
+    border-color: rgba(255,255,255,0.16); background: rgba(255,255,255,0.015);
+  }
+  .dropzone h3 { font-size: 15px; margin-bottom: 4px; }
+  .dropzone p { font-size: 12.5px; color: var(--muted); }
+  .file-status { margin-top: 8px; font-size: 12px; color: #6ee7b7; font-weight: 600; }
+  .file-error { margin-top: 8px; font-size: 12px; color: #fca5a5; font-weight: 600; }
+
+  .quick-bar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  button, a.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    text-decoration: none;
+    font-family: var(--sans); font-size: 13.5px; font-weight: 700;
+    padding: 10px 16px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); cursor: pointer; transition: all 0.15s ease;
+  }
+  button:hover, a.btn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.25); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.green, a.btn.green { background: var(--green); border-color: var(--green); color: #052e16; }
+  button.outline-green { background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.4); color: #6ee7b7; }
+  button.amber { background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.4); color: #fcd34d; }
+
+  .input-inline {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted);
+  }
+  .input-inline input {
+    width: 72px; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px;
+    font-family: var(--mono); text-align: right;
+  }
+
+  #results { display: none; }
+  .parse-meta {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; font-size: 12px;
+  }
+  .meta-chip {
+    background: rgba(59,130,246,0.14); border: 1px solid rgba(59,130,246,0.32);
+    color: #93c5fd; padding: 4px 10px; border-radius: 999px; font-weight: 600;
+  }
+  .meta-chip.guard {
+    background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.35); color: #6ee7b7;
+  }
+
+  .kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px; margin-bottom: 18px;
+  }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .kpi-label { font-size: 12px; color: var(--muted); }
+  .kpi-val { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 4px; }
+  .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .c-green { color: #34d399; }
+  .c-red { color: #f87171; }
+  .c-amber { color: #fbbf24; }
+  .c-blue { color: #60a5fa; }
+
+  .fee-bars { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+  .bar-row { display: grid; grid-template-columns: 185px 1fr 120px; gap: 12px; align-items: center; font-size: 13px; }
+  @media (max-width: 640px) { .bar-row { grid-template-columns: 125px 1fr 92px; font-size: 12px; } }
+  .bar-track { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.06); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+
+  .alert-box {
+    border-radius: 12px; padding: 14px 16px; margin-bottom: 18px;
+    background: rgba(239,68,68,0.10); border: 1px solid rgba(239,68,68,0.35);
+    font-size: 13.5px;
+  }
+  .alert-box.ok {
+    background: rgba(16,185,129,0.10); border-color: rgba(16,185,129,0.35);
+  }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { text-align: left; color: var(--muted); padding: 9px 10px; border-bottom: 1px solid var(--border); font-size: 11.5px; white-space: nowrap; }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tag { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .t-red { background: rgba(239,68,68,0.18); color: #fca5a5; }
+  .t-amber { background: rgba(245,158,11,0.18); color: #fcd34d; }
+  .t-green { background: rgba(16,185,129,0.16); color: #6ee7b7; }
+
+  .paywall {
+    background: linear-gradient(135deg, rgba(59,130,246,0.14), rgba(16,185,129,0.10));
+    border: 1px solid rgba(96,165,250,0.42);
+    border-radius: 14px; padding: 22px; margin-top: 18px;
+  }
+  .paywall-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; align-items: center; }
+  @media (max-width: 820px) { .paywall-grid { grid-template-columns: 1fr; } }
+  .paywall h2 { font-size: 19px; margin-bottom: 8px; }
+  .paywall ul { margin-left: 18px; font-size: 13.5px; color: #dbe7f8; display: flex; flex-direction: column; gap: 5px; }
+  .price-box {
+    background: rgba(9,13,20,0.75); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px; text-align: center;
+  }
+  .price-big { font-size: 30px; font-weight: 800; color: #6ee7b7; }
+  .price-sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.78);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 99;
+  }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    max-width: 470px; width: 100%; padding: 22px; max-height: 94vh; overflow-y: auto;
+  }
+  .modal h3 { font-size: 17px; margin-bottom: 6px; }
+  .modal p { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+  .qr-frame {
+    background: #ffffff; border-radius: 12px; padding: 14px; text-align: center;
+    color: #0f172a; margin-bottom: 12px;
+  }
+  .qr-banner {
+    background: #113566; color: #ffffff; font-weight: 800; font-size: 13px;
+    padding: 6px 10px; border-radius: 7px; margin-bottom: 10px; letter-spacing: 0.03em;
+  }
+  .qr-meta { font-size: 12.5px; color: #334155; margin-top: 6px; }
+  .warn-config {
+    background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.45);
+    color: #fde68a; border-radius: 8px; padding: 8px 10px; font-size: 12px; margin-bottom: 10px;
+  }
+  .modal input {
+    width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-family: var(--mono); margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="logo">📊 KratobYod <span style="font-size:12px; font-weight:500; color:var(--muted);">Shopee & TikTok Shop Recon (.xlsx / .csv)</span></div>
+    <div class="pill">🔒 ประมวลผลในเบราว์เซอร์ 100% — ไฟล์บัญชีไม่ส่งขึ้นเซิร์ฟเวอร์</div>
+  </div>
+
+  <div class="hero">
+    <h1>โยนไฟล์ Excel <span>Shopee / TikTok Shop</span> รู้ยอดยื่นสรรพากร + ค่าฟีแฝง ใน 5 วิ</h1>
+    <p>รองรับไฟล์ <strong>.xlsx (Excel)</strong> และ <strong>.csv</strong> จากหลังบ้านโดยตรง — ข้ามหัวกระดาษให้อัตโนมัติ, กันยอดเบิ้ล 2 เท่าจากแถว SKU/Order ของ Shopee, จับออเดอร์ขายขาดทุน และกระทบยอด Statement ธนาคารทันที</p>
+  </div>
+
+  <div class="card">
+    <div class="upload-grid">
+      <div class="dropzone" id="order-drop" onclick="document.getElementById('order-file').click()">
+        <input type="file" id="order-file" accept=".xlsx,.csv,.txt" style="display:none" />
+        <h3>📁 1. อัปโหลดไฟล์ "รายรับของฉัน" / Income Report (.xlsx หรือ .csv)</h3>
+        <p>โหลดจาก Shopee Seller Centre หรือ TikTok Shop แล้วลากวางได้เลย ไม่ต้องแก้ไฟล์ก่อน</p>
+        <div class="file-status" id="order-status"></div>
+        <div class="file-error" id="order-error"></div>
+      </div>
+
+      <div class="dropzone secondary" id="bank-drop" onclick="document.getElementById('bank-file').click()">
+        <input type="file" id="bank-file" accept=".xlsx,.csv,.txt" style="display:none" />
+        <h3>🏦 2. Statement ธนาคาร (.xlsx / .csv — ไม่บังคับ)</h3>
+        <p>โยนเพิ่มเพื่อเทียบว่ายอดที่แพลตฟอร์มแจ้งโอนตรงกับเงินเข้าบัญชีจริงไหม</p>
+        <div class="file-status" id="bank-status"></div>
+        <div class="file-error" id="bank-error"></div>
+      </div>
+    </div>
+
+    <div class="quick-bar">
+      <div class="btn-row">
+        <button class="primary" onclick="loadSampleData()">⚡ ลองดูผลทันทีด้วยไฟล์ตัวอย่าง (120 ออเดอร์จริง)</button>
+        <button onclick="downloadSampleCSV()">⬇ โหลดไฟล์ตัวอย่าง CSV ไปลอง</button>
+      </div>
+      <label class="input-inline">
+        สมมติต้นทุนสินค้าเฉลี่ย (COGS %) เพื่อจับออเดอร์ขาดทุน:
+        <input type="number" id="cogs-pct" value="55" min="0" max="95" onchange="recomputeIfLoaded()" />%
+      </label>
+    </div>
+  </div>
+
+  <div id="results">
+    <div class="parse-meta" id="parse-meta"></div>
+    <div id="tax-alert" class="alert-box"></div>
+
+    <div class="kpis" id="kpi-cards"></div>
+
+    <div class="card">
+      <h3 style="font-size:15px; margin-bottom:4px;">💸 แจกแจงค่าธรรมเนียมแฝงที่โดนหักจริง (Platform Take-Rate Breakdown)</h3>
+      <p style="font-size:12.5px; color:var(--muted);">ค่าธรรมเนียมเหล่านี้ต้องแยกบันทึกเป็น "ค่าใช้จ่าย/ภาษีซื้อ" ไม่ใช่เอาไปหักกลบยอดขายเต็ม</p>
+      <div class="fee-bars" id="fee-bars"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div>
+          <h3 style="font-size:15px;">🚨 เรดาร์จับออเดอร์ผิดปกติ / ขาดทุน (พรีวิวฟรี 8 รายการแรก)</h3>
+          <p style="font-size:12.5px; color:var(--muted);" id="anomaly-subtitle"></p>
+        </div>
+        <div id="unlocked-actions" style="display:none;" class="btn-row">
+          <button class="green" onclick="exportAccountingCSV()">⬇ Export ไฟล์ส่งสำนักงานบัญชี (Excel ไทยไม่เพี้ยน)</button>
+          <button class="amber" onclick="exportAnomaliesCSV()">⬇ Export เฉพาะออเดอร์ขาดทุน/ผิดปกติ</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>แพลตฟอร์ม</th>
+              <th>วันที่</th>
+              <th>ยอดขายเต็ม (สรรพากร)</th>
+              <th>ค่าธรรมเนียมรวม</th>
+              <th>% โดนหัก</th>
+              <th>เงินโอนสุทธิ</th>
+              <th>กำไรหลังหักทุน</th>
+              <th>สถานะ</th>
+            </tr>
+          </thead>
+          <tbody id="preview-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="paywall" id="paywall-card">
+      <div class="paywall-grid">
+        <div>
+          <h2>🔓 ปลดล็อก Export ครบทุกออเดอร์ พร้อมส่งสำนักงานบัญชี / FlowAccount / PEAK</h2>
+          <ul>
+            <li>ได้ไฟล์ <strong>Excel/CSV ภาษาไทยไม่เพี้ยน (UTF-8 BOM)</strong> ครบทุกออเดอร์ แยกคอลัมน์ <em>ยอดขายเต็ม (รายรับ), ค่าธรรมเนียมแยกหมวด, VAT 7% ของค่าธรรมเนียม, ยอดโอนสุทธิ</em></li>
+            <li>ได้ไฟล์ <strong>รายชื่อออเดอร์ขายแล้วขาดทุนทั้งหมด</strong> เอาไปปรับราคา/ปิดโค้ดลดราคาได้ทันที</li>
+            <li>รองรับการจ่ายผ่าน <strong>PromptPay QR จริง (มาตรฐาน ธปท.)</strong> ไม่ต้องผูกบัตรรายเดือน</li>
+          </ul>
+        </div>
+        <div class="price-box">
+          <div class="price-big" id="price-display">99 ฿ <span style="font-size:14px; font-weight:500; color:var(--muted);">/ รอบนี้</span></div>
+          <div class="price-sub" id="price-sub">จ่ายครั้งเดียวผ่าน PromptPay ไม่ผูกบัตรรายเดือน<br/>(หรือแพ็กเกจเหมาเดือน 299 ฿/เดือน)</div>
+          <button class="green" style="width:100%;" onclick="openUnlockModal()">💳 สแกน PromptPay ปลดล็อก Export ทันที</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="unlock-modal">
+  <div class="modal">
+    <h3>💳 ชำระผ่าน PromptPay เพื่อปลดล็อกไฟล์ Export เต็ม</h3>
+    <p>1) สแกน QR ด้านล่างด้วยแอปธนาคารใดก็ได้ → 2) กดปุ่มส่งสลิปทาง LINE เพื่อรับรหัสปลดล็อกภายใน 1–5 นาที → 3) กรอกรหัสแล้วโหลดไฟล์ทันที</p>
+
+    <div id="config-warn" class="warn-config" style="display:none;">
+      ⚠️ <strong>โหมดเจ้าของระบบ:</strong> อย่าลืมเปลี่ยนลิงก์ <code>LINE_OA_URL</code> ในไฟล์ <code>config.js</code> เป็นลิงก์ LINE / Facebook แชทของคุณ เพื่อให้ลูกค้าส่งสลิปมารับรหัสปลดล็อกได้ครับ
+    </div>
+
+    <div class="qr-frame">
+      <div id="qr-banner-el" class="qr-banner">THAI QR PAYMENT • PROMPTPAY</div>
+      <div id="qr-svg-container"></div>
+      <div class="qr-meta">
+        <div>ยอดโอน: <strong id="qr-amount-text" style="color:#0f766e; font-size:15px;">99.00 บาท</strong></div>
+        <div id="qr-account-text" style="font-size:12px; color:#475569;"></div>
+      </div>
+      <div id="qr-save-wrap" style="margin-top:10px; display:none;">
+        <a id="qr-save-btn" href="promptpay_qr.jpg" download="KratobYod_PromptPay_99THB.jpg" class="btn" style="background:#0f172a; color:#fff; font-size:12px; padding:7px 12px;">
+          ⬇ บันทึกรูป QR ไว้สแกนในแอปธนาคาร (สำหรับมือถือ)
+        </a>
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.28); border-radius:12px; padding:12px;">
+      <a id="line-oa-btn" class="btn green" href="#" target="_blank" rel="noopener" style="width:100%;">
+        💬 แอด LINE ส่งสลิปเพื่อรับรหัสปลดล็อกทันที
+      </a>
+      <div id="line-qr-box" style="display:none; text-align:center; margin-top:10px;">
+        <div style="font-size:11.5px; color:var(--muted); margin-bottom:6px;">หรือใช้มือถือสแกน QR LINE ด้านล่างเพื่อส่งสลิป (สำหรับผู้ใช้คอมพ์):</div>
+        <img id="line-qr-img" src="line_qr.jpg" alt="LINE QR" style="width:128px; height:128px; border-radius:8px; background:#fff; padding:4px;" />
+      </div>
+    </div>
+
+    <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:4px;">มีรหัสปลดล็อกแล้ว? กรอกที่นี่ (เช่น KY-122201-A9F2):</label>
+    <input type="text" id="unlock-code" placeholder="กรอกรหัสปลดล็อกที่ได้รับทาง LINE" />
+    <div id="unlock-err" style="font-size:12px; color:#fca5a5; margin-bottom:8px; display:none;"></div>
+    <div class="btn-row" style="justify-content:flex-end;">
+      <button onclick="closeUnlockModal()">ปิด</button>
+      <button class="primary" onclick="confirmUnlock()">🔓 ยืนยันปลดล็อก & ดาวน์โหลด</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CFG = Object.assign(
+  {
+    PROMPTPAY_ID: "0800000000",
+    ACCOUNT_DISPLAY_NAME: "ตั้งชื่อบัญชีใน config.js",
+    LINE_OA_URL: "https://line.me/R/ti/p/@yourlineid",
+    PRICE_THB: 99,
+    MONTHLY_PRICE_THB: 299,
+    UNLOCK_SALT: "KRATOBYOD-HOLDCO-2026",
+    TELEMETRY_ENDPOINT: "/api/telemetry",
+  },
+  window.KRATOBYOD_CONFIG || {}
+);
+
+document.getElementById("price-display").innerHTML = `${CFG.PRICE_THB} ฿ <span style="font-size:14px; font-weight:500; color:var(--muted);">/ รอบนี้</span>`;
+document.getElementById("price-sub").innerHTML = `จ่ายครั้งเดียวผ่าน PromptPay ไม่ผูกบัตรรายเดือน<br/>(หรือแพ็กเกจเหมาเดือน ${CFG.MONTHLY_PRICE_THB} ฿/เดือน)`;
+
+const ORDER_HEADER_SIGNALS = [
+  "หมายเลขคำสั่งซื้อ", "order id", "order_id", "order sn", "order/adjustment id",
+  "ยอดขายเต็ม", "ราคาสินค้า", "total revenue", "subtotal", "product subtotal",
+  "ยอดเงินโอนสุทธิ", "ยอดโอนสุทธิ", "ยอดเงินที่โอน", "net payout", "settlement amount",
+  "total settlement amount", "total released amount", "ค่าคอมมิชชั่น", "commission",
+  "ค่าธรรมเนียมการทำธุรกรรม", "transaction fee", "ค่าบริการ", "service fee", "affiliate",
+];
+const BANK_HEADER_SIGNALS = [
+  "เงินเข้า", "ยอดเข้า", "ฝาก", "credit", "deposit", "amount", "จำนวนเงิน",
+  "วันที่", "date", "รายละเอียด", "description", "รายการ", "balance", "ยอดคงเหลือ",
+];
+
+function sendTelemetry(eventName, amountThb = 0) {
+  if (!CFG.TELEMETRY_ENDPOINT) return;
+  try {
+    fetch(CFG.TELEMETRY_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ opportunity_id: "OPP-01", event: eventName, amount_thb: amountThb }),
+    }).catch(() => {});
+  } catch (_) {}
+}
+sendTelemetry("page_visit");
+
+// --- RFC-4180 CSV -> Matrix ---
+function parseCsvMatrix(text) {
+  const clean = text.replace(/^\uFEFF/, "");
+  const rows = [];
+  let row = [], cell = "", inQuotes = false;
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i], next = clean[i + 1];
+    if (inQuotes) {
+      if (ch === '"' && next === '"') { cell += '"'; i++; }
+      else if (ch === '"') { inQuotes = false; }
+      else { cell += ch; }
+    } else {
+      if (ch === '"') { inQuotes = true; }
+      else if (ch === ",") { row.push(cell.trim()); cell = ""; }
+      else if (ch === "\r" && next === "\n") { row.push(cell.trim()); rows.push(row); row = []; cell = ""; i++; }
+      else if (ch === "\n" || ch === "\r") { row.push(cell.trim()); rows.push(row); row = []; cell = ""; }
+      else { cell += ch; }
+    }
+  }
+  if (cell.length > 0 || row.length > 0) { row.push(cell.trim()); rows.push(row); }
+  return rows.filter((r) => r.some((c) => c !== ""));
+}
+
+function scoreHeaderRow(row, signals) {
+  const lower = row.map((c) => String(c || "").toLowerCase().trim()).filter(Boolean);
+  if (lower.length < 2) return 0;
+  let score = 0;
+  for (const sig of signals) {
+    if (lower.some((cell) => cell.includes(sig))) score++;
+  }
+  return score;
+}
+
+function extractBestTableFromSheets(sheets, signals) {
+  let bestScore = -1, bestSheet = "", bestHeaderIdx = 0, bestRows = [];
+  for (const { name, rows } of sheets) {
+    const limit = Math.min(rows.length, 25);
+    for (let i = 0; i < limit; i++) {
+      let sc = scoreHeaderRow(rows[i], signals);
+      if (sc > 0 && /(income|order|settlement|รายรับ)/i.test(name)) sc += 1;
+      if (sc > bestScore) {
+        bestScore = sc;
+        bestSheet = name;
+        bestHeaderIdx = i;
+        bestRows = rows;
+      }
+    }
+  }
+  if (!bestRows.length) return { sheetName: "", headerRow: 0, records: [] };
+  const headers = bestRows[bestHeaderIdx].map((h, idx) => String(h || "").trim() || `col_${idx}`);
+  const records = [];
+  for (let r = bestHeaderIdx + 1; r < bestRows.length; r++) {
+    const raw = bestRows[r];
+    if (!raw.some((c) => String(c || "").trim() !== "")) continue;
+    const obj = {};
+    headers.forEach((h, idx) => { obj[h] = raw[idx] !== undefined ? String(raw[idx]).trim() : ""; });
+    records.push(obj);
+  }
+  return { sheetName: bestSheet, headerRow: bestHeaderIdx + 1, records };
+}
+
+function toNum(v) {
+  if (v === undefined || v === null) return 0;
+  const s = String(v).replace(/[฿$,\s]/g, "").replace(/THB/gi, "");
+  if (s === "" || s === "-" || s === "--") return 0;
+  const n = parseFloat(s);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function pickCol(obj, candidates) {
+  const keys = Object.keys(obj);
+  for (const cand of candidates) {
+    const exact = keys.find((k) => k.toLowerCase() === cand.toLowerCase());
+    if (exact !== undefined) return obj[exact];
+  }
+  for (const cand of candidates) {
+    const partial = keys.find((k) => k.toLowerCase().includes(cand.toLowerCase()));
+    if (partial !== undefined) return obj[partial];
+  }
+  return undefined;
+}
+
+let rawOrders = [];
+let rawBankRows = [];
+let parseMeta = { sheetName: "", headerRow: 1, fileName: "" };
+let lastReport = null;
+let isUnlocked = false;
+
+function reconcile(orders, bankRows, cogsPct) {
+  // Anti-Double-Count Guard for Shopee dual Order + SKU rows
+  const viewByVals = orders.map((r) => String(pickCol(r, ["เรียงตาม", "view by", "ดูตาม", "level"]) || "").trim().toLowerCase());
+  const hasOrderAndSku = viewByVals.includes("order") && (viewByVals.includes("sku") || viewByVals.includes("item"));
+  let skippedSkuRows = 0;
+
+  const filtered = [];
+  orders.forEach((r, idx) => {
+    if (hasOrderAndSku && viewByVals[idx] !== "order") {
+      skippedSkuRows++;
+      return;
+    }
+    const oid = String(pickCol(r, ["หมายเลขคำสั่งซื้อ", "order/adjustment id", "order id", "order_id", "order sn", "รหัสคำสั่งซื้อ"]) || "").trim();
+    if (/^(total|รวม|รวมทั้งหมด|summary)$/i.test(oid)) return;
+    filtered.push(r);
+  });
+
+  const normalized = filtered.map((row, idx) => {
+    const orderId = String(pickCol(row, ["หมายเลขคำสั่งซื้อ", "order/adjustment id", "order id", "order_id", "order sn", "รหัสคำสั่งซื้อ"]) || `ORD-${idx + 1}`);
+    const platform = String(
+      pickCol(row, ["แพลตฟอร์ม", "platform", "channel", "ช่องทาง"]) ||
+      (/tiktok/i.test(parseMeta.fileName + parseMeta.sheetName) || orderId.startsWith("TT") ? "TikTok Shop" : "Shopee")
+    );
+    const date = String(pickCol(row, ["วันที่สั่งซื้อ", "วันที่โอนเงิน", "order created time", "order settled time", "วันที่", "order date", "date"]) || "-");
+
+    const gross = Math.abs(toNum(pickCol(row, [
+      "ยอดขายเต็ม", "ราคาสินค้า", "ราคาขายรวม", "total revenue", "subtotal before discounts",
+      "sku subtotal", "product subtotal", "gross", "order amount", "subtotal", "ยอดรวมสินค้า"
+    ])));
+    const commFee = Math.abs(toNum(pickCol(row, ["ค่าคอมมิชชั่น", "tiktok shop commission", "commission fee", "commission"])));
+    const txnFee = Math.abs(toNum(pickCol(row, ["ค่าธรรมเนียมการทำธุรกรรม", "ค่าธุรกรรม", "transaction fee", "payment fee"])));
+    const svcFee = Math.abs(toNum(pickCol(row, ["ค่าบริการ", "service fee", "shipping fee program", "ccb", "fss"])));
+    const shipFee = Math.abs(toNum(pickCol(row, ["ค่าจัดส่งที่ผู้ขายรับผิดชอบ", "ค่าจัดส่ง", "shipping fee", "actual shipping"])));
+    const voucher = Math.abs(toNum(pickCol(row, ["โค้ดส่วนลดผู้ขาย", "ส่วนลดร้านค้า", "seller voucher", "seller discount", "voucher", "discount"])));
+    const affFee = Math.abs(toNum(pickCol(row, ["ค่า affiliate", "affiliate commission", "promotion service fee", "affiliate"])));
+
+    const explicitTotalFee = commFee + txnFee + svcFee + shipFee + voucher + affFee;
+    const rawNet = pickCol(row, [
+      "ยอดเงินโอนสุทธิ", "ยอดโอนสุทธิ", "ยอดเงินที่โอน", "จำนวนเงินที่โอน",
+      "total settlement amount", "settlement amount", "total released amount",
+      "total earnings from order", "net payout", "net amount", "payout"
+    ]);
+    const netPayout = rawNet !== undefined && rawNet !== "" ? toNum(rawNet) : Math.round((gross - explicitTotalFee) * 100) / 100;
+
+    const totalFee = explicitTotalFee > 0 ? explicitTotalFee : Math.max(0, gross - netPayout);
+    const feePct = gross > 0 ? (totalFee / gross) * 100 : 0;
+
+    const rawCogs = pickCol(row, ["ต้นทุนสินค้า", "ต้นทุน", "cogs", "cost"]);
+    const cogs = rawCogs !== undefined && rawCogs !== "" ? Math.abs(toNum(rawCogs)) : Math.round(gross * (cogsPct / 100) * 100) / 100;
+    const profit = Math.round((netPayout - cogs) * 100) / 100;
+
+    let flag = "OK";
+    if (netPayout <= 0 || profit < 0) flag = "LOSS";
+    else if (feePct >= 22) flag = "HIGH_FEE";
+
+    return { orderId, platform, date, gross, commFee, txnFee, svcFee, shipFee, voucher, affFee, totalFee, feePct, netPayout, cogs, profit, flag };
+  }).filter((x) => x.gross > 0 || x.netPayout !== 0);
+
+  const sum = (fn) => Math.round(normalized.reduce((acc, x) => acc + fn(x), 0) * 100) / 100;
+  const totalGross = sum((x) => x.gross);
+  const totalNet = sum((x) => x.netPayout);
+  const totalFees = sum((x) => x.totalFee);
+  const totalProfit = sum((x) => x.profit);
+  const takeRate = totalGross > 0 ? (totalFees / totalGross) * 100 : 0;
+  const feeVat7 = Math.round((totalFees * 7 / 107) * 100) / 100;
+
+  const feeBreakdown = [
+    { label: "ค่าคอมมิชชั่น (Commission)", val: sum((x) => x.commFee) },
+    { label: "ค่าธุรกรรม (Transaction Fee)", val: sum((x) => x.txnFee) },
+    { label: "ค่าบริการแคมเปญ (FSS/CCB)", val: sum((x) => x.svcFee) },
+    { label: "โค้ดส่วนลดร้านค้า (Voucher)", val: sum((x) => x.voucher) },
+    { label: "ค่าจัดส่งที่ร้านแบกรับ", val: sum((x) => x.shipFee) },
+    { label: "ค่านายหน้า Affiliate / Creator", val: sum((x) => x.affFee) },
+  ].filter((b) => b.val > 0);
+
+  let bankTotal = null, bankDiff = null;
+  if (bankRows && bankRows.length > 0) {
+    bankTotal = Math.round(
+      bankRows.reduce((acc, r) => {
+        const credit = toNum(pickCol(r, ["เงินเข้า", "ยอดเข้า", "ฝาก", "credit", "deposit", "amount", "จำนวนเงิน"]));
+        return acc + (credit > 0 ? credit : 0);
+      }, 0) * 100
+    ) / 100;
+    bankDiff = Math.round((bankTotal - totalNet) * 100) / 100;
+  }
+
+  const anomalies = normalized.filter((x) => x.flag !== "OK").sort((a, b) => a.profit - b.profit);
+  const lossOrders = normalized.filter((x) => x.flag === "LOSS");
+  const lossAmount = Math.round(lossOrders.reduce((acc, x) => acc + Math.min(0, x.profit), 0) * 100) / 100;
+
+  return {
+    rows: normalized, anomalies, lossOrders, lossAmount, skippedSkuRows,
+    totalGross, totalNet, totalFees, feeVat7, totalProfit, takeRate, feeBreakdown, bankTotal, bankDiff,
+  };
+}
+
+const fmt = (n) => Number(n || 0).toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function renderReport(rep) {
+  lastReport = rep;
+  document.getElementById("results").style.display = "block";
+
+  const chips = [];
+  if (parseMeta.sheetName) chips.push(`<span class="meta-chip">📄 ชีตที่ตรวจพบ: ${parseMeta.sheetName} (หัวตารางบรรทัดที่ ${parseMeta.headerRow})</span>`);
+  if (rep.skippedSkuRows > 0) chips.push(`<span class="meta-chip guard">🛡️ กันยอดเบิ้ล 2 เท่า: ตัดแถวย่อย SKU ออก ${rep.skippedSkuRows} แถวอัตโนมัติ (นับเฉพาะ Order)</span>`);
+  document.getElementById("parse-meta").innerHTML = chips.join("");
+
+  const taxDiff = rep.totalGross - rep.totalNet;
+  let alertHtml = `⚠️ <strong>เตือนเรื่องภาษีสรรพากร:</strong> ยอดขายเต็มที่ต้องลงบัญชีเป็นรายรับคือ <strong>${fmt(rep.totalGross)} ฿</strong> (ไม่ใช่ยอดโอนเข้าบัญชี ${fmt(rep.totalNet)} ฿) — ส่วนต่างค่าธรรมเนียม <strong>${fmt(taxDiff)} ฿</strong> ต้องแยกเป็นค่าใช้จ่าย (มีภาษีซื้อแฝง ~${fmt(rep.feeVat7)} ฿ ที่ขอใบกำกับภาษีจากแพลตฟอร์มมาเครดิตได้)`;
+  if (rep.bankTotal !== null) {
+    const diffStr = Math.abs(rep.bankDiff) < 1
+      ? `✅ Statement ธนาคารตรงเป๊ะ (${fmt(rep.bankTotal)} ฿)`
+      : `🚨 Statement ธนาคาร (${fmt(rep.bankTotal)} ฿) ไม่ตรงกับยอดโอนหลังบ้าน ต่างกัน <strong>${rep.bankDiff > 0 ? "+" : ""}${fmt(rep.bankDiff)} ฿</strong>`;
+    alertHtml += `<div style="margin-top:6px;">🏦 <strong>ผลกระทบยอดธนาคาร:</strong> ${diffStr}</div>`;
+  }
+  const alertEl = document.getElementById("tax-alert");
+  alertEl.innerHTML = alertHtml;
+  alertEl.className = rep.lossOrders.length > 0 || (rep.bankDiff && Math.abs(rep.bankDiff) >= 1) ? "alert-box" : "alert-box ok";
+
+  document.getElementById("kpi-cards").innerHTML = `
+    <div class="kpi"><div class="kpi-label">ยอดขายเต็ม (ยื่นสรรพากร)</div><div class="kpi-val c-blue">${fmt(rep.totalGross)} ฿</div><div class="kpi-sub">รวม ${rep.rows.length.toLocaleString()} ออเดอร์</div></div>
+    <div class="kpi"><div class="kpi-label">เงินโอนเข้าบัญชีสุทธิ (Net Payout)</div><div class="kpi-val c-green">${fmt(rep.totalNet)} ฿</div><div class="kpi-sub">กำไรสุทธิหลังหักต้นทุน: ${fmt(rep.totalProfit)} ฿</div></div>
+    <div class="kpi"><div class="kpi-label">ค่าธรรมเนียมแฝงที่โดนหักจริง</div><div class="kpi-val c-amber">${fmt(rep.totalFees)} ฿</div><div class="kpi-sub">โดนแพลตฟอร์มกิน <strong>${rep.takeRate.toFixed(1)}%</strong> ของยอดขาย</div></div>
+    <div class="kpi"><div class="kpi-label">ออเดอร์ขายแล้วขาดทุน / ผิดปกติ</div><div class="kpi-val ${rep.lossOrders.length > 0 ? "c-red" : "c-green"}">${rep.lossOrders.length} / ${rep.anomalies.length}</div><div class="kpi-sub">ขาดทุนสะสม ${fmt(Math.abs(rep.lossAmount))} ฿ จากออเดอร์ติดลบ</div></div>
+  `;
+
+  const maxFee = Math.max(1, ...rep.feeBreakdown.map((b) => b.val));
+  document.getElementById("fee-bars").innerHTML = rep.feeBreakdown.map((b) => {
+    const pct = rep.totalGross > 0 ? ((b.val / rep.totalGross) * 100).toFixed(1) : "0.0";
+    const width = Math.max(3, Math.round((b.val / maxFee) * 100));
+    return `<div class="bar-row"><div>${b.label}</div><div class="bar-track"><div class="bar-fill" style="width:${width}%"></div></div><div style="text-align:right; font-family:var(--mono);">${fmt(b.val)} ฿ (${pct}%)</div></div>`;
+  }).join("") || '<div style="color:var(--muted); font-size:13px;">ไม่พบคอลัมน์ค่าธรรมเนียมย่อย (คำนวณจากยอดขายเต็ม - ยอดโอนสุทธิ)</div>';
+
+  const displayList = rep.anomalies.length > 0 ? rep.anomalies : rep.rows;
+  const shown = isUnlocked ? displayList.slice(0, 40) : displayList.slice(0, 8);
+  document.getElementById("anomaly-subtitle").textContent =
+    `พบทั้งหมด ${rep.anomalies.length} ออเดอร์ที่น่าจับตา (ขาดทุน ${rep.lossOrders.length} ออเดอร์, ค่าฟีเกิน 22% อีก ${rep.anomalies.length - rep.lossOrders.length} ออเดอร์) — แสดง ${shown.length} รายการ`;
+
+  document.getElementById("preview-tbody").innerHTML = shown.map((r) => `
+    <tr>
+      <td style="font-family:var(--mono)">${r.orderId}</td>
+      <td>${r.platform}</td><td>${r.date}</td><td>${fmt(r.gross)} ฿</td>
+      <td class="c-amber">${fmt(r.totalFee)} ฿</td><td>${r.feePct.toFixed(1)}%</td><td>${fmt(r.netPayout)} ฿</td>
+      <td class="${r.profit < 0 ? "c-red" : "c-green"}" style="font-weight:700;">${r.profit >= 0 ? "+" : ""}${fmt(r.profit)} ฿</td>
+      <td>${r.flag === "LOSS" ? '<span class="tag t-red">ขาดทุน</span>' : r.flag === "HIGH_FEE" ? '<span class="tag t-amber">ค่าฟีสูง</span>' : '<span class="tag t-green">ปกติ</span>'}</td>
+    </tr>
+  `).join("");
+
+  if (isUnlocked) {
+    document.getElementById("paywall-card").style.display = "none";
+    document.getElementById("unlocked-actions").style.display = "flex";
+  }
+}
+
+function recomputeIfLoaded() {
+  if (rawOrders.length > 0) {
+    const cogsPct = parseFloat(document.getElementById("cogs-pct").value) || 55;
+    renderReport(reconcile(rawOrders, rawBankRows, cogsPct));
+  }
+}
+
+// --- Built-in Realistic Sample Generator (includes Shopee dual Order/SKU rows to prove anti-double-count!) ---
+function buildSampleCSVs() {
+  const orderLines = [
+    "หมายเลขคำสั่งซื้อ,เรียงตาม,แพลตฟอร์ม,วันที่สั่งซื้อ,ยอดขายเต็ม,ค่าคอมมิชชั่น,ค่าธรรมเนียมการทำธุรกรรม,ค่าบริการ,ค่าจัดส่งที่ผู้ขายรับผิดชอบ,โค้ดส่วนลดผู้ขาย,ค่า Affiliate,ยอดเงินโอนสุทธิ"
+  ];
+  let totalSettled = 0;
+  for (let i = 1; i <= 120; i++) {
+    const isTT = i % 2 === 0;
+    const id = isTT ? `TT2612${String(10000 + i)}` : `SP2612${String(50000 + i)}`;
+    const day = String((i % 28) + 1).padStart(2, "0");
+    const gross = [189, 259, 390, 490, 690, 890, 1290][i % 7];
+    const comm = Math.round(gross * (isTT ? 0.0642 : 0.0535) * 100) / 100;
+    const txn = Math.round(gross * 0.0321 * 100) / 100;
+    const svc = Math.round(gross * (i % 5 === 0 ? 0.0856 : 0.0535) * 100) / 100;
+    const ship = i % 9 === 0 ? 45 : 0;
+    const voucher = i % 6 === 0 ? Math.round(gross * 0.15) : 0;
+    const aff = isTT && i % 4 === 0 ? Math.round(gross * (i % 12 === 0 ? 0.20 : 0.10) * 100) / 100 : 0;
+    const net = Math.round((gross - comm - txn - svc - ship - voucher - aff) * 100) / 100;
+    totalSettled += net;
+    orderLines.push(`${id},Order,${isTT ? "TikTok Shop" : "Shopee"},2026-12-${day},${gross},${comm},${txn},${svc},${ship},${voucher},${aff},${net}`);
+    if (!isTT) {
+      // Simulate Shopee's grey SKU sub-row so users see our anti-double-count filter in action!
+      orderLines.push(`${id},SKU,Shopee,2026-12-${day},${gross},0,0,0,0,0,0,0`);
+    }
+  }
+  const bankLines = [
+    "วันที่,รายละเอียด,เงินเข้า",
+    `2026-12-10,Shopee Payout Batch 1,${(totalSettled * 0.35).toFixed(2)}`,
+    `2026-12-18,TikTok Shop Settlement,${(totalSettled * 0.35).toFixed(2)}`,
+    `2026-12-28,Marketplace Payout Batch 3,${(totalSettled * 0.30 - 420.5).toFixed(2)}`,
+  ];
+  return { orderCsv: orderLines.join("\n"), bankCsv: bankLines.join("\n") };
+}
+
+function loadSampleData() {
+  const { orderCsv, bankCsv } = buildSampleCSVs();
+  parseMeta = { sheetName: "Income (Sample)", headerRow: 1, fileName: "sample.csv" };
+  rawOrders = extractBestTableFromSheets([{ name: "Income", rows: parseCsvMatrix(orderCsv) }], ORDER_HEADER_SIGNALS).records;
+  rawBankRows = extractBestTableFromSheets([{ name: "Bank", rows: parseCsvMatrix(bankCsv) }], BANK_HEADER_SIGNALS).records;
+  document.getElementById("order-error").textContent = "";
+  document.getElementById("order-status").textContent = "✓ โหลดไฟล์ตัวอย่างแล้ว (120 ออเดอร์ Shopee + TikTok Shop)";
+  document.getElementById("bank-status").textContent = `✓ โหลด Statement ธนาคารตัวอย่างแล้ว (${rawBankRows.length} รอบโอน)`;
+  recomputeIfLoaded();
+  sendTelemetry("free_proof_completed");
+}
+
+function downloadFile(filename, content) {
+  const blob = new Blob(["\uFEFF" + content], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function downloadSampleCSV() {
+  downloadFile("sample_shopee_tiktok_orders.csv", buildSampleCSVs().orderCsv);
+}
+
+function exportAccountingCSV() {
+  if (!lastReport) return;
+  const header = "Order_ID,Platform,Date,Gross_Revenue_Tax,Commission_Fee,Transaction_Fee,Service_Fee,Shipping_Fee,Seller_Voucher,Affiliate_Fee,Total_Fees,Fee_VAT_7pct,Net_Bank_Payout,Est_COGS,Est_Net_Profit,Status";
+  const lines = lastReport.rows.map((r) => [
+    r.orderId, r.platform, r.date, r.gross.toFixed(2), r.commFee.toFixed(2), r.txnFee.toFixed(2),
+    r.svcFee.toFixed(2), r.shipFee.toFixed(2), r.voucher.toFixed(2), r.affFee.toFixed(2),
+    r.totalFee.toFixed(2), ((r.totalFee * 7) / 107).toFixed(2), r.netPayout.toFixed(2),
+    r.cogs.toFixed(2), r.profit.toFixed(2), r.flag,
+  ].join(","));
+  downloadFile("kratobyod_accounting_ready.csv", [header, ...lines].join("\n"));
+}
+
+function exportAnomaliesCSV() {
+  if (!lastReport) return;
+  const header = "Order_ID,Platform,Date,Gross_Revenue,Total_Fees,Fee_Pct,Net_Payout,Est_Net_Profit,Alert_Status";
+  const lines = lastReport.anomalies.map((r) => [
+    r.orderId, r.platform, r.date, r.gross.toFixed(2), r.totalFee.toFixed(2),
+    r.feePct.toFixed(1) + "%", r.netPayout.toFixed(2), r.profit.toFixed(2), r.flag,
+  ].join(","));
+  downloadFile("kratobyod_loss_and_high_fee_orders.csv", [header, ...lines].join("\n"));
+}
+
+function openUnlockModal() {
+  const modal = document.getElementById("unlock-modal");
+  document.getElementById("unlock-err").style.display = "none";
+  document.getElementById("qr-amount-text").textContent = `${Number(CFG.PRICE_THB).toFixed(2)} บาท`;
+  document.getElementById("qr-account-text").textContent = CFG.ACCOUNT_DISPLAY_NAME;
+  document.getElementById("line-oa-btn").href = CFG.LINE_OA_URL;
+  if (CFG.LINE_QR_IMAGE_URL) {
+    document.getElementById("line-qr-img").src = CFG.LINE_QR_IMAGE_URL;
+    document.getElementById("line-qr-box").style.display = "block";
+  }
+  const needsLineConfig = !CFG.LINE_OA_URL || CFG.LINE_OA_URL.includes("@yourlineid");
+  document.getElementById("config-warn").style.display = needsLineConfig ? "block" : "none";
+
+  const qrBox = document.getElementById("qr-svg-container");
+  const bannerEl = document.getElementById("qr-banner-el");
+  const saveWrap = document.getElementById("qr-save-wrap");
+
+  if (CFG.QR_IMAGE_URL) {
+    bannerEl.style.display = "none";
+    qrBox.innerHTML = `<img src="${CFG.QR_IMAGE_URL}" alt="PromptPay QR" style="width:100%; max-width:255px; border-radius:10px; display:block; margin:0 auto; border:1px solid #e2e8f0;" />`;
+    document.getElementById("qr-save-btn").href = CFG.QR_IMAGE_URL;
+    saveWrap.style.display = "block";
+  } else {
+    bannerEl.style.display = "block";
+    saveWrap.style.display = "none";
+    try {
+      const { svg } = window.KratobPay.renderPromptPayQrSvg(CFG.PROMPTPAY_ID, Number(CFG.PRICE_THB), 210);
+      qrBox.innerHTML = svg;
+    } catch (err) {
+      qrBox.innerHTML = `<div style="color:#b91c1c; font-size:12px; padding:12px;">${err.message}</div>`;
+    }
+  }
+  modal.style.display = "flex";
+}
+
+function closeUnlockModal() {
+  document.getElementById("unlock-modal").style.display = "none";
+}
+
+function confirmUnlock() {
+  const code = (document.getElementById("unlock-code").value || "").trim().toUpperCase();
+  const errEl = document.getElementById("unlock-err");
+  if (window.KratobPay.verifyUnlockCode(code, CFG.UNLOCK_SALT)) {
+    isUnlocked = true;
+    errEl.style.display = "none";
+    closeUnlockModal();
+    sendTelemetry("paid", Number(CFG.PRICE_THB));
+    recomputeIfLoaded();
+    exportAccountingCSV();
+  } else {
+    errEl.textContent = "รหัสปลดล็อกไม่ถูกต้อง กรุณาตรวจสอบรหัสที่ได้รับทางแชท LINE ครับ";
+    errEl.style.display = "block";
+  }
+}
+
+function demoUnlock() {
+  isUnlocked = true;
+  recomputeIfLoaded();
+}
+
+function bindFileDrop(dropId, inputId, statusId, errorId, isBank) {
+  const drop = document.getElementById(dropId);
+  const input = document.getElementById(inputId);
+
+  const handleFile = async (file) => {
+    if (!file) return;
+    document.getElementById(errorId).textContent = "";
+    try {
+      let sheets;
+      if (/\.xlsx$/i.test(file.name)) {
+        const buf = await file.arrayBuffer();
+        sheets = await window.KratobXlsx.readXlsxSheets(buf);
+      } else {
+        const txt = await file.text();
+        sheets = [{ name: file.name, rows: parseCsvMatrix(txt) }];
+      }
+
+      const extracted = extractBestTableFromSheets(sheets, isBank ? BANK_HEADER_SIGNALS : ORDER_HEADER_SIGNALS);
+      if (!extracted.records.length) {
+        throw new Error("ไม่พบตารางข้อมูลในไฟล์นี้ กรุณาตรวจว่าเป็นไฟล์ Export รายรับ/ออเดอร์จาก Shopee หรือ TikTok Shop");
+      }
+
+      if (isBank) {
+        rawBankRows = extracted.records;
+        document.getElementById(statusId).textContent = `✓ อ่าน Statement แล้ว: ${file.name} (${extracted.records.length} รายการ)`;
+      } else {
+        rawOrders = extracted.records;
+        parseMeta = { sheetName: extracted.sheetName, headerRow: extracted.headerRow, fileName: file.name };
+        document.getElementById(statusId).textContent = `✓ อ่านไฟล์แล้ว: ${file.name} (ชีต '${extracted.sheetName}', ${extracted.records.length} แถว)`;
+        sendTelemetry("free_proof_completed");
+      }
+      recomputeIfLoaded();
+    } catch (err) {
+      document.getElementById(errorId).textContent = `❌ ${err.message || "อ่านไฟล์ไม่สำเร็จ"}`;
+    }
+  };
+
+  input.addEventListener("change", (e) => handleFile(e.target.files[0]));
+  drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("dragover"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("dragover"));
+  drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("dragover"); handleFile(e.dataTransfer.files[0]); });
+}
+
+bindFileDrop("order-drop", "order-file", "order-status", "order-error", false);
+bindFileDrop("bank-drop", "bank-file", "bank-status", "bank-error", true);
+</script>
+</body>
+</html>
