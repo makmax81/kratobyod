@@ -32,8 +32,8 @@ window.KRATOBYOD_CONFIG = {
   // Salt ลับสำหรับตรวจรหัสปลดล็อกที่ออกโดย AI HoldCo Boardroom (ต้องตรงกับ holdco/unlock.py)
   UNLOCK_SALT: "KRATOBYOD-HOLDCO-2026",
 
-  // ลิงก์ Cloudflare Worker ตรวจสลิปอัตโนมัติ 24 ชม. (ใส่ URL จาก cloud_slip_verifier/worker.js เพื่อให้ปลดล็อกเองตอนคุณหลับ)
-  SLIP_VERIFY_API: "",
+  // ลิงก์ Cloudflare Worker ตรวจสลิปอัตโนมัติ 24 ชม. (เชื่อมต่อกับบัญชี Cloudflare ของคุณแล้ว!)
+  SLIP_VERIFY_API: "https://kratobyod-slip-verifier.big-map6004.workers.dev",
 
   // ท่อ Telemetry (ทำงานอัตโนมัติเมื่อรันผ่าน HoldCo Local Server)
   TELEMETRY_ENDPOINT: "",
